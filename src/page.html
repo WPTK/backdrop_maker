@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Backdrop — Wallpaper studio</title>
+<meta name="description" content="A collection of editable, procedurally drawn wallpapers. Customize a design and download a PNG sized for a desktop or a phone, entirely offline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23131619'/%3E%3Cpath fill='%23ffcd72' d='M4 21a16 16 0 0 1 32-4C25 12 18 25 4 21M5 24C18 28 25 15 36 20v4C26 19 18 32 7 28M9 31C18 34 28 22 34 27A16 16 0 0 1 9 31'/%3E%3C/svg%3E">
+<style>
+/* @include style.css */
+</style>
+</head>
+<body>
+<header id="mast">
+  <div class="shell mast-inner">
+    <a class="brand" href="#gallery" aria-label="Backdrop gallery">
+      <svg class="mark" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+        <path d="M1.3 21.6A18.8 18.8 0 0 1 38 14.4C23.1 10.4 18.3 25.3 1.3 21.6Z"/>
+        <path d="M1.9 24.8C18.3 28.6 25.6 12.8 38.6 17.7A20 20 0 0 1 38.6 22.2C25.3 17.1 17.3 32.7 3.6 29.1A20 20 0 0 1 1.9 24.8Z"/>
+        <path d="M6.4 32.7C17.6 33.9 27.4 20.9 37.9 25.4A18.8 18.8 0 0 1 6.4 32.7Z"/>
+      </svg>Backdrop
+    </a>
+    <nav aria-label="Main">
+      <a href="#gallery" id="navGallery" aria-current="page"><i data-icon="grid"></i>Gallery</a>
+      <a href="#saved" id="navSaved"><i data-icon="bookmark"></i>Saved<span id="savedCount" hidden></span></a>
+    </nav>
+    <span class="separator"></span>
+    <button class="icon-button" id="theme" aria-label="Use light theme" title="Use light theme"><i data-icon="sun"></i></button>
+  </div>
+</header>
+<main class="shell">
+  <section id="galleryPage" aria-labelledby="galleryHeading">
+    <div class="gallery-head">
+      <div><h1 id="galleryHeading">Wallpaper studio</h1>
+      <p id="subtitle">85 designs to customize and export.</p></div>
+      <div class="look row" id="galleryLook">
+          <label class="switch" title="Soften the design for use behind text">
+            <span>Subdued</span><input id="gallerySubdued" type="checkbox" role="switch"><i aria-hidden="true"></i>
+          </label>
+          <label class="choice" hidden>
+            <select id="galleryInk" aria-label="Foreground text" title="Choose the text color you plan to use">
+              <option value="light">Light text</option>
+              <option value="dark">Dark text</option>
+            </select><i data-icon="chevron"></i>
+          </label>
+        </div>
+      <div class="row" id="shuffleArea">
+        <button class="icon-button border" id="unshuffle" aria-label="Undo shuffle" title="Undo shuffle" hidden><i data-icon="undo"></i></button>
+        <button class="action primary" id="shuffle" aria-label="Shuffle all" title="Generate new variations of the visible designs"><i data-icon="shuffle"></i><span>Shuffle all</span></button>
+      </div>
+    </div>
+    <div class="filterbar">
+      <div id="filters" class="row" role="group" aria-label="Design category"></div>
+      <label class="choice category">
+        <select id="categorySelect" aria-label="Design category"></select><i data-icon="chevron"></i>
+      </label>
+      <div class="density row" role="group" aria-label="Gallery layout">
+        <button class="icon-button" title="Large thumbnails" aria-label="Large thumbnails" data-mode="large" aria-pressed="true"><i data-icon="tiles"></i></button>
+        <button class="icon-button" title="Small thumbnails" aria-label="Small thumbnails" data-mode="small" aria-pressed="false"><i data-icon="small"></i></button>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+    <div id="empty" hidden>
+      <i data-icon="bookmark"></i><h2 id="emptyTitle">No saved designs yet</h2>
+      <p id="emptyHint">Select the bookmark on a design to save it here.</p>
+      <button id="browse" class="action">Browse the gallery</button>
+    </div>
+  </section>
+  <section id="editPage" aria-labelledby="designTitle" hidden>
+    <div class="edit-head">
+      <div class="row title-row">
+        <a href="#gallery" class="icon-button border" id="back" aria-label="Back to gallery" title="Back to gallery"><i data-icon="back"></i></a>
+        <div><h1 id="designTitle" tabindex="-1">Ridgelines</h1><p class="blurb" id="designBlurb"></p></div>
+      </div>
+      <div class="row edit-actions">
+        <button class="action" id="save"><i data-icon="bookmark"></i><span>Save</span></button>
+        <label class="resolution"><i data-icon="monitor" id="sizeIcon"></i><span id="sizeText" aria-hidden="true">1920 × 1080</span>
+          <select id="resolution" aria-label="PNG size"></select><i data-icon="chevron"></i>
+        </label>
+        <div id="customSize" class="custom-size" role="group" aria-label="Custom PNG size" hidden>
+          <input type="text" id="customW" autocomplete="off" inputmode="numeric" aria-label="Width in pixels" title="Width in pixels, 160 to 8192">
+          <span aria-hidden="true">×</span>
+          <input type="text" id="customH" autocomplete="off" inputmode="numeric" aria-label="Height in pixels" title="Height in pixels, 160 to 8192">
+        </div>
+        <button class="primary action" id="export"><i data-icon="download"></i><span>Export PNG</span></button>
+      </div>
+    </div>
+    <div class="work">
+      <div id="visual">
+        <div class="frame" id="previewFrame">
+          <div id="artwork">
+            <canvas id="preview" width="960" height="540" aria-label="Live wallpaper preview"></canvas>
+            <div id="cropMark" hidden aria-hidden="true"></div>
+            <div id="sample" hidden tabindex="0" role="group" aria-label="Sample text. Drag or use the arrow keys to move.">
+              <strong>Sample heading</strong>
+              <p>Drag this text to check readability across your design. Only the background will appear in the PNG.</p>
+            </div>
+          </div>
+          <div id="pagePreview" class="mock" hidden role="img" aria-label="The design as the background of a sample web page">
+            <div class="mock-bar" aria-hidden="true"><b>Field Notes</b><span>Home</span><span>Articles</span><span>About</span></div>
+            <div class="mock-main" aria-hidden="true">
+              <h3>A quiet week at the edge of the map</h3>
+              <p class="mock-meta">March 14 · 6 minute read</p>
+              <p>The background sits behind the text, drawn for this page's own colours. Wherever words fall it stays
+                 quiet, so <a>links</a> and body text keep their contrast; out in the margins it can say more.</p>
+              <p class="soft">Secondary text is protected too. Try the strength slider, a light page, or the page's own
+                 colours, and watch the readout under the settings.</p>
+              <p>Copy the page code when it looks right: the same design, settings and colours on your own site.</p>
+            </div>
+          </div>
+          <div class="processing" hidden><span class="spinner"></span>Rendering</div>
+        </div>
+        <div class="toolstrip">
+          <button class="action" id="randomize" title="Randomize the design, palette, and seed (R)"><i data-icon="dice"></i><span>Randomize</span></button>
+          <div id="seedBlock" class="seed">
+            <label for="seed">Seed</label>
+            <input type="text" id="seed" autocomplete="off" inputmode="numeric" maxlength="10" aria-label="Design seed" title="Enter a seed, then press Enter">
+            <button class="icon-button" id="newSeed" title="New seed • Keep settings (Space)" aria-label="Generate a new seed with the same settings"><i data-icon="refresh"></i></button>
+          </div>
+          <div class="undo-row row">
+            <button class="icon-button" id="undo" title="Undo" aria-label="Undo"><i data-icon="undo"></i></button>
+            <button class="icon-button" id="redo" title="Redo" aria-label="Redo"><i data-icon="redo"></i></button>
+            <span class="separator"></span>
+            <button class="icon-button" id="expand" title="Expand preview (F)" aria-label="Expand preview"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="lookbar row">
+          <div class="look row" id="editorLook">
+          <label class="switch" title="Soften the design for use behind text">
+            <span>Subdued</span><input id="editorSubdued" type="checkbox" role="switch"><i aria-hidden="true"></i>
+          </label>
+          <label class="choice" hidden>
+            <select id="editorInk" aria-label="Foreground text" title="Choose the text color you plan to use">
+              <option value="light">Light text</option>
+              <option value="dark">Dark text</option>
+            </select><i data-icon="chevron"></i>
+          </label>
+        </div>
+          <button id="sampleButton" type="button" aria-pressed="false" aria-controls="sample" aria-label="Preview text" title="Preview text over your design. The PNG contains only the wallpaper."><span aria-hidden="true">Aa</span><span>Preview text</span></button>
+        </div>
+      </div>
+      <aside id="settings" aria-label="Wallpaper settings">
+        <div class="mode" role="group" aria-label="Preview as">
+          <button id="modeWall" aria-pressed="true" title="A picture for your desktop or phone">Wallpaper</button>
+          <button id="modePage" aria-pressed="false" title="The design behind a web page's text, fitted to the page's colours">Page background</button>
+        </div>
+        <div id="pageBox" hidden>
+          <div class="page-row"><span>Page</span>
+            <label class="choice"><select id="pageTheme" aria-label="Page colours"><option value="dark">Dark page</option><option value="light">Light page</option></select><i data-icon="chevron"></i></label>
+          </div>
+          <label class="control"><span class="slider-heading"><span>Strength</span><output id="pageStrengthOut"></output></span>
+            <input type="range" id="pageStrength" min="0" max="100" step="5" aria-label="Strength"></label>
+          <label class="switch"><span>Use the page's own colours</span><input type="checkbox" role="switch" id="pageOwn"><i aria-hidden="true"></i></label>
+          <div class="page-row"><span>Visitors see</span>
+            <label class="choice"><select id="pageSeedMode" aria-label="Which pattern visitors see">
+              <option value="load">A new pattern each visit</option><option value="day">A new pattern each day</option><option value="fixed">This exact pattern</option>
+            </select><i data-icon="chevron"></i></label>
+          </div>
+          <p id="pageReadout" role="status" aria-live="polite"></p>
+          <button class="action" id="copyCode"><span>Copy page code</span></button>
+          <details id="pageCode"><summary>Show the code</summary><pre></pre></details>
+        </div>
+        <div class="panel-head"><h2>Customize</h2>
+          <button class="quiet" id="reset" title="Restore the original design"><i data-icon="reset"></i>Reset</button>
+        </div>
+        <div class="palette-area">
+          <div class="palette-heading">
+            <span>Palette</span>
+            <button id="paletteButton" aria-expanded="false" aria-controls="paletteMenu"><span></span><i data-icon="chevron"></i></button>
+          </div>
+          <div id="paletteMenu" hidden></div>
+          <div id="swatches"></div>
+        </div>
+        <div id="controls"></div>
+        <div id="finish"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+<dialog id="lightbox" aria-label="Expanded wallpaper preview">
+  <div id="fullImage"></div>
+  <button class="icon-button" id="collapse" title="Close preview (Esc)" aria-label="Close preview"><i data-icon="close"></i></button>
+</dialog>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<noscript>This wallpaper editor needs JavaScript. All images are generated on your device.</noscript>
+<!-- The Backdrop kit (the kit project's dist/backdrop.js without the studio's engine, which is the one below), from vendor/backdrop-kit.js,
+     which the kit's own build.py writes. It draws the page background preview. Without it the studio still works, as a
+     wallpaper studio only. -->
+<script id="backdrop-kit">
+// @include ../vendor/backdrop-kit.js
+</script><!-- /backdrop-kit -->
+<script>
+'use strict';
+// @include engine/engine.js
+// @include app/basics.js
+// @include app/render.js
+// @include app/gallery.js
+// @include app/editor.js
+// @include app/export.js
+// @include app/lightbox.js
+// @include app/page-mode.js
+// @include app/route.js
+</script>
+<!--
+DM Sans embedded under the SIL Open Font License.
+/* @include fonts/OFL.txt */
+-->
+</body>
+</html>

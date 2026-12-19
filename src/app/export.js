@@ -1,0 +1,199 @@
+// PNG sizes. The engine draws a 16:9 picture, so any other shape is the centred part of the
+// 16:9 picture that covers it, as the kit does for a page; the preview marks that part.
+const SIZES=[
+  ['Desktop',[[1366,768,'HD laptop'],[1440,900,'Laptop, 16:10'],[1920,1080,'Full HD'],[1920,1200,'WUXGA, 16:10'],[2560,1440,'QHD'],
+    [2560,1600,'WQXGA, 16:10'],[2560,1664,'MacBook Air 13″'],[2880,1864,'MacBook Air 15″'],[3024,1964,'MacBook Pro 14″'],
+    [3456,2234,'MacBook Pro 16″'],[3440,1440,'Ultrawide'],[3840,2160,'4K UHD'],[5120,1440,'Super ultrawide'],[5120,2880,'5K'],[6016,3384,'6K']]],
+  ['iPhone',[[750,1334,'iPhone SE'],[1170,2532,'iPhone 12, 13, 14, 16e'],[1179,2556,'iPhone 14 Pro, 15, 16'],[1206,2622,'iPhone 16 Pro, 17, 17 Pro, 18 Pro'],
+    [1260,2736,'iPhone Air'],[1284,2778,'iPhone 12 Pro Max, 13 Pro Max, 14 Plus'],[1290,2796,'iPhone 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus'],
+    [1320,2868,'iPhone 16 Pro Max, 17 Pro Max, 18 Pro Max'],[1398,2034,'iPhone Duo, outer screen'],
+    [2670,1878,'iPhone Duo, inner screen (open)']]],
+  ['Android',[[1080,2340,'Galaxy S24, S25'],[1080,2400,'Full HD+, 20:9'],[1080,2424,'Pixel 9, 10'],[1280,2856,'Pixel 9 Pro, 10 Pro'],
+    [1344,2992,'Pixel 9 Pro XL, 10 Pro XL'],[1440,3120,'Galaxy S Ultra']]]
+];
+const MIN_SIDE=160,MAX_SIDE=8192,PREVIEW_MAX=3840;
+const PHONES=new Set(SIZES.filter(([group])=>group!=='Desktop').flatMap(([,list])=>list.map(([w,h])=>w+'x'+h)));
+const side=n=>Math.min(MAX_SIDE,Math.max(MIN_SIDE,Math.round(n)));
+const sizeName=(w,h)=>w+' × '+h;
+const resolution=$('#resolution'),sizeText=$('#sizeText'),customBox=$('#customSize'),customW=$('#customW'),customH=$('#customH');
+let custom=(a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isFinite(n))?a.map(side):[2560,1440])(load('customSize',null));
+// Chrome and Edge fold the page's zoom into devicePixelRatio but not into screen.width (Firefox
+// scales both and Safari neither), so divide it out there, when the window's width bears it out.
+const ZOOMS=[.25,1/3,.5,2/3,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
+function pageZoom(){
+  if(!navigator.userAgentData||!outerWidth||!innerWidth)return 1;
+  const z=ZOOMS.reduce((a,b)=>Math.abs(outerWidth-innerWidth*b)<Math.abs(outerWidth-innerWidth*a)?b:a);
+  // Browser chrome only adds width: a restored window on Windows counts its 8 px borders in outerWidth, and
+  // innerWidth is whole CSS pixels. A side panel or docked developer tools leave more than that: don't guess then.
+  // A real zoom also leaves a window at least as tall as the zoomed page, and an OS scale of at least 1, except that
+  // ChromeOS's Display size goes down to 0.84 on screens up to 1920 px (so 2600 leaves room for odd panels); below 1
+  // the window's rounding to whole device pixels can also leave outerWidth up to a pixel shorter.
+  const gap=outerWidth-innerWidth*z,os=devicePixelRatio/z;
+  return gap>=-1-z&&gap<=17+z&&outerHeight>=innerHeight*z-z&&(os>.99||os>.83&&
+    navigator.userAgentData.platform==='Chrome OS'&&Math.max(screen.width,screen.height)*os<2600)?z:1;
+}
+// The screen in device pixels; a preset within a few pixels (either way round) is taken to be what it is.
+function measureDisplay(){
+  const r=(window.devicePixelRatio||1)/pageZoom();
+  let w=side(screen.width*r),h=side(screen.height*r);
+  // A phone's wallpaper is upright whichever way it is held (Android turns screen.width with the phone, iOS doesn't).
+  if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600&&w>h)[w,h]=[h,w];
+  for(const [,list] of SIZES)for(const [a,b] of list){
+    if(Math.abs(a-w)<=4&&Math.abs(b-h)<=4)return [a,b];
+    if(Math.abs(b-w)<=4&&Math.abs(a-h)<=4)return [b,a];
+  }
+  return [w,h];
+}
+// One measured value serves the label, the crop mark, the preview and the export, so they can't disagree.
+let display=measureDisplay();
+const displaySize=()=>[...display];
+function chosenSize(){
+  const v=resolution.value;
+  if(v==='display')return displaySize();
+  if(v==='custom')return [...custom];
+  const m=/^(\d+)x(\d+)$/.exec(v);return m?[+m[1],+m[2]]:[1920,1080];
+}
+// The 16:9 picture that covers w × h, its width a multiple of 16 so its height is whole.
+function coverOf(w,h){const cw=Math.ceil(Math.max(w,h*16/9)/16)*16;return {w:cw,h:cw*9/16}}
+// Up to PREVIEW_MAX the preview is the export's own picture, so Export reuses it. Past that the export
+// is drawn on its own anyway, so the preview need only be as sharp as this screen (in the lightbox too).
+const previewWidth=()=>{
+  const [w,h]=chosenSize(),cw=coverOf(w,h).w;if(cw<=PREVIEW_MAX)return cw;
+  const shown=Math.ceil(Math.max(...display)/16)*16;
+  return Math.min(PREVIEW_MAX,Math.max(1920,shown));
+};
+// Where w × h sits in its cover, in cover pixels, whole pixels so nothing is resampled.
+function cropIn(w,h){const c=coverOf(w,h);return {c,x:Math.floor((c.w-w)/2),y:Math.floor((c.h-h)/2)}}
+// Whether this browser can draw a canvas this big (Safari on iPhone and iPad stops at 16.7 million pixels).
+const fitCache=new Map();
+function canvasFits(w,h){
+  const k=w+'x'+h;if(fitCache.has(k))return fitCache.get(k);
+  let ok=false;
+  try{
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d');
+    if(g){g.fillStyle='#fff';g.fillRect(w-1,h-1,1,1);ok=g.getImageData(w-1,h-1,1,1).data[3]===255}
+    c.width=c.height=0;
+  }catch{ok=false}
+  fitCache.set(k,ok);return ok;
+}
+// The widest 16:9 picture up to `width` that the browser can draw.
+function drawableWidth(width){
+  let w=width;
+  while(w>1920&&!canvasFits(w,w*9/16))w=Math.max(1920,Math.floor(w*.85/16)*16);
+  return w;
+}
+function fillSizes(){
+  const opt=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o};
+  const [dw,dh]=displaySize();
+  resolution.replaceChildren(opt('display','This display · '+sizeName(dw,dh)));
+  for(const [group,list] of SIZES){
+    const g=document.createElement('optgroup');g.label=group;
+    for(const [w,h,label] of list)g.append(opt(w+'x'+h,sizeName(w,h)+' · '+label));
+    resolution.append(g);
+  }
+  resolution.append(opt('custom','Custom size…'));
+}
+function refreshDisplay(){
+  display=measureDisplay();
+  const o=resolution.querySelector('option[value="display"]'),[w,h]=display,text='This display · '+sizeName(w,h);
+  const changed=o.textContent!==text;
+  if(changed){o.textContent=text;if(resolution.value==='display')showSize()}
+  // Past PREVIEW_MAX the preview is as sharp as the screen: a move to a sharper screen redraws it.
+  if(active&&!$('#editPage').hidden&&(changed&&resolution.value==='display'||!pageOn()&&previewWidth()>previewAt))requestPreview();
+}
+function showSize(){
+  const [w,h]=chosenSize(),isCustom=resolution.value==='custom';
+  sizeText.textContent=isCustom?'Custom':sizeName(w,h);
+  $('#sizeIcon').innerHTML=icon(h>w||PHONES.has(w+'x'+h)?'phone':'monitor');
+  customBox.hidden=!isCustom;
+  if(isCustom){customW.value=custom[0];customH.value=custom[1]}
+  const {c,x,y}=cropIn(w,h),mark=$('#cropMark');
+  // A crop under 1% each way (1366 × 768 in its 1376 × 774 cover) is not worth marking.
+  mark.hidden=w/c.w>.99&&h/c.h>.99;
+  Object.assign(mark.style,{left:x/c.w*100+'%',top:y/c.h*100+'%',width:w/c.w*100+'%',height:h/c.h*100+'%'});
+  label(resolution,'PNG size: '+(isCustom?'custom, ':'')+sizeName(w,h));
+}
+fillSizes();
+{
+  const stored=load('size',null),old=load('width',null);
+  const wanted=typeof stored==='string'?stored:old===3840?'3840x2160':old===1920?'1920x1080':'display';
+  resolution.value=wanted;
+  if(resolution.value!==wanted)resolution.value='display';
+}
+showSize();
+// Picking Custom with the pointer moves on to its width; arrowing through the closed menu stays on the menu.
+let sizeByPointer=false;
+resolution.addEventListener('pointerdown',()=>{sizeByPointer=true});
+resolution.addEventListener('keydown',()=>{sizeByPointer=false});
+resolution.onchange=()=>{store('size',resolution.value);showSize();requestPreview();if(resolution.value==='custom'&&sizeByPointer)customW.focus()};
+resolution.addEventListener('pointerdown',refreshDisplay);resolution.addEventListener('focus',refreshDisplay);
+window.addEventListener('resize',refreshDisplay);
+// Moving the window to another screen: Chromium tells the screen; elsewhere a change of pixel ratio or of
+// screen size shows it.
+screen.addEventListener?.('change',refreshDisplay);
+(function watchRatio(){matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)').addEventListener('change',()=>{refreshDisplay();watchRatio()},{once:true})})();
+(function watchScreen(){
+  const w=screen.width,h=screen.height;   // whole numbers of a size that can be fractional, so a range
+  matchMedia('(min-device-width: '+(w-.5)+'px) and (max-device-width: '+(w+.5)+'px) and (min-device-height: '+(h-.5)+'px) and (max-device-height: '+(h+.5)+'px)')
+    .addEventListener('change',()=>{refreshDisplay();watchScreen()},{once:true});
+})();
+// Chromium gives a tab loaded in the background no outer size until it is shown (a new window, now and then, none for
+// its first moments), so pageZoom() can't see the zoom yet, and no event comes when the size does: look again each
+// frame (frames wait while the tab is hidden) until it has one.
+if(navigator.userAgentData&&(!outerWidth||!outerHeight))requestAnimationFrame(function sized(){outerWidth&&outerHeight?refreshDisplay():requestAnimationFrame(sized)});
+for(const [input,i] of [[customW,0],[customH,1]]){
+  input.onchange=()=>{
+    // The leading number, so "2560 px", " 1440", "1,920", "1.920", "10.000" and "1 920" read as meant; anything else,
+    // "1e4" too, leaves the size as it was. NFKC turns full-width digits into 0-9 and no-break or thin spaces into spaces.
+    const m=/^((?:\d{1,3}(?=[.'’])|\d)([. '’])\d{3}(?:\2\d{3})*(?!\d)|\d[\d,]*)(.*)$/s.exec(input.value.normalize('NFKC').trim());
+    const n=m&&!/^(?:\.\d*)?[eE][+-]?\d/.test(m[3])?+m[1].replace(/\D/g,''):NaN;
+    const next=Number.isFinite(n)&&n>0?side(n):custom[i];
+    if(next===custom[i]){input.value=custom[i];return}
+    custom[i]=next;store('customSize',custom);
+    showSize();requestPreview();
+  };
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.onchange()}};
+}
+// Cut the PNG out of the 16:9 picture: whole pixels from a full-size picture, scaled from a smaller one.
+function cropTo(source,w,h){
+  const {c,x,y}=cropIn(w,h),f=source.width/c.w;
+  if(f===1&&x===0&&y===0&&source.height===h&&source.width===w)return source;
+  const out=document.createElement('canvas');out.width=w;out.height=h;
+  const g=out.getContext('2d',{alpha:false});
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  if(f===1)g.drawImage(source,x,y,w,h,0,0,w,h);
+  else g.drawImage(source,(c.w-w)/2*f,(c.h-h)/2*f,w*f,h*f,0,0,w,h);
+  return out;
+}
+$('#export').onclick=async()=>{
+  refreshDisplay();
+  if(pageOn()){exportPage();return}
+  const [w,h]=chosenSize(),cover=coverOf(w,h),snapshot=clone(active.state),id=imageKey(snapshot)+':'+cover.w;
+  if(!canvasFits(w,h)){say('That size is more than this browser can draw. Choose a smaller one.');return}
+  const btn=$('#export');btn.disabled=true;btn.innerHTML='<i class="spinner"></i><span>Rendering</span>';
+  try{
+    // Snapshot at click time, even if the user continues to edit while PNG encoding runs.
+    let source=preview,drawn=cover.w;
+    if(lastFull!==id){
+      if(cover.w<=PREVIEW_MAX){
+        if(startPending)startPending();
+        if(readyPaint)await readyPaint;
+      }
+      if(lastFull!==id){
+        drawn=drawableWidth(cover.w);
+        const image=await (snapshot.id==='allcolors'?liveRender:pngRender)(snapshot,drawn);source=canvasOf(drawn);put(source,image);   // the preview's worker holds All The Colors' grid
+      }
+    }
+    const target=cropTo(source,w,h);
+    const blob=await new Promise((resolve,reject)=>target.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed')),'image/png'));
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    const name=byId[snapshot.id].name.toLowerCase().replace(/ /g,'-');
+    const suffix=snapshot.subdued?(snapshot.darkText?'-subdued-dark-text':'-subdued-light-text'):'';
+    a.download=name+'-'+snapshot.seed+suffix+'-'+w+'x'+h+'.png';
+    a.href=url;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    say('PNG ready · '+sizeName(w,h)+(drawn<cover.w?' · drawn at '+Math.round(drawn/cover.w*100)+'% and scaled up, the most this browser can draw':''));
+  }catch(e){console.error(e);say('PNG export failed. Please try again.')}
+  finally{btn.disabled=false;btn.innerHTML=icon('download')+'<span>Export PNG</span>'}
+};
