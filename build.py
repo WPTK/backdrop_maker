@@ -87,7 +87,10 @@ def inline_urls(css, path):
 
 def inside(path):
     here = os.path.realpath(HERE)                            # realpath: a symlink to a file elsewhere is outside too
-    return os.path.commonpath([here, os.path.realpath(path)]) == here
+    try:
+        return os.path.commonpath([here, os.path.realpath(path)]) == here
+    except ValueError:                                       # a different drive (Windows) is outside too
+        return False
 
 
 def expand(path, stack=()):
