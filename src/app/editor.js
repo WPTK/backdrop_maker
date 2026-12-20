@@ -15,18 +15,18 @@ function commit(change,merge=null){
   if(!merge||merging!==merge){active.past.push(previous);if(active.past.length>75)active.past.shift()}
   active.state=next;merging=merge;active.future.length=0;
   if(!showingSaved)beforeShuffle=null;
-  syncEditor();requestPreview(!!merge);
+  syncEditor();requestPreview(!!merge);rememberSoon();
 }
 function historyMove(from,to){
   if(!active||!active[from].length)return;
   merging=null;active[to].push(active.state);active.state=active[from].pop();
   if(!showingSaved)beforeShuffle=null;
-  syncEditor();requestPreview();
+  syncEditor();requestPreview();rememberSoon();
 }
 $('#undo').onclick=()=>historyMove('past','future');
 $('#redo').onclick=()=>historyMove('future','past');
 $('#save').onclick=()=>{bookmark(active.state,active.crop);updateUndo()};
-$('#reset').onclick=()=>commit(s=>Object.assign(s,defaultState(byId[s.id]),lookOf(s)));
+$('#reset').onclick=()=>{active.crop={x:.5,y:.5};placeMark();commit(s=>Object.assign(s,defaultState(byId[s.id]),lookOf(s)));rememberSoon()};
 $('#newSeed').onclick=()=>commit(s=>s.seed=newSeed(s.seed));
 $('#seed').onchange=e=>{
   const raw=e.target.value.trim();

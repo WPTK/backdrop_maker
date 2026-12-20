@@ -33,7 +33,12 @@
   <section id="galleryPage" aria-labelledby="galleryHeading">
     <div class="gallery-head">
       <div><h1 id="galleryHeading">Wallpaper studio</h1>
-      <p id="subtitle">85 designs to customize and export.</p></div>
+      <p id="subtitle">85 designs to customize and export.</p>
+      <div class="row" id="savedTools" hidden>
+        <button class="action" id="exportSaved">Export saved</button>
+        <button class="action" id="importSaved">Import</button>
+        <input type="file" id="importFile" hidden>
+      </div></div>
       <div class="look row" id="galleryLook">
           <label class="switch" title="Soften the design for use behind text">
             <span>Subdued</span><input id="gallerySubdued" type="checkbox" role="switch"><i aria-hidden="true"></i>

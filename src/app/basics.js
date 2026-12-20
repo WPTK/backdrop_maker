@@ -26,12 +26,15 @@ const setPressed=(el,on)=>el.setAttribute('aria-pressed',String(on));
 const label=(el,t)=>{el.title=t;el.setAttribute('aria-label',t)};
 const clone=x=>JSON.parse(JSON.stringify(x)),key=JSON.stringify;
 const load=(name,def)=>{try{const a=JSON.parse(localStorage.getItem('backdrop.1.'+name));return a??def}catch{return def}};
-const store=(name,v)=>{try{localStorage.setItem('backdrop.1.'+name,JSON.stringify(v));return true}catch{return false}};
-let toastTimer;
+const store=(name,v)=>{try{localStorage.setItem('backdrop.1.'+name,JSON.stringify(v));return true}catch{warnStore();return false}};
+let toastTimer,stuck='',storeWarned=false;
 function say(message){
   const el=$('#message');clearTimeout(toastTimer);el.classList.add('show');el.textContent=message;
-  toastTimer=setTimeout(()=>{el.classList.remove('show');el.textContent=''},2900);
+  toastTimer=setTimeout(()=>{el.classList.toggle('show',!!stuck);el.textContent=stuck},2900);
 }
+// A failed write means nothing here outlives the page: say so until dismissed, once per page load.
+function warnStore(){if(storeWarned)return;storeWarned=true;stuck='This device is not storing changes: saved designs and edits end when the page closes. Tap here to dismiss.';const el=$('#message');clearTimeout(toastTimer);el.style.pointerEvents='auto';el.classList.add('show');el.textContent=stuck}
+$('#message').onclick=()=>{if(!stuck)return;stuck='';const el=$('#message');clearTimeout(toastTimer);el.style.pointerEvents='';el.classList.remove('show');el.textContent=''};
 function theme(light){
   document.documentElement.classList.toggle('light',light);
   const button=$('#theme');button.innerHTML=icon(light?'moon':'sun');label(button,light?'Use dark theme':'Use light theme');
