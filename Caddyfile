@@ -6,5 +6,9 @@
 :8080 {
 	root * /srv
 	encode zstd gzip
+	# Revalidate on every load (a cheap 304), so a rebuilt page shows up at once.
+	header Cache-Control no-cache
+	# For the container healthcheck, so it does not fetch the whole page each minute.
+	respond /healthz 200
 	file_server
 }
