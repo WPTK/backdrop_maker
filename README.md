@@ -3,6 +3,8 @@
 Backdrop is a wallpaper studio in one web page. It has 160 designs and 175 palettes. The page draws
 each wallpaper on your device with mathematics. It uses no photographs and no network connection.
 
+Open it at <https://wptk.github.io/backdrop_maker/>.
+
 Select a design. Change its palette, its settings and its seed. Then export a PNG file at the size
 of your screen.
 
@@ -76,6 +78,7 @@ export, the picture appears in a sheet.
 ### Hosting
 
 - A Docker image builds the page and serves it with Caddy.
+- GitHub Actions builds the page and publishes it on GitHub Pages after each change.
 
 ## Licence for the font
 

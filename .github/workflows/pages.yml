@@ -1,0 +1,43 @@
+name: Pages
+
+# Builds the page from src/ and publishes it at https://wptk.github.io/backdrop_maker/
+on:
+  push:
+    branches: [master]
+    paths: ['src/**', 'vendor/**', 'build.py', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the page
+        run: |
+          mkdir -p _site
+          python3 build.py --out _site/index.html
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
