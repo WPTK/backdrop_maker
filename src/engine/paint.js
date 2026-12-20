@@ -179,13 +179,24 @@ function paint(canvas,state){
   const strength=state.grain*.48*min(1,s**.43),bright=state.brightness/100;
   const amount=(state.intensity??100)*.01,base=rgb(p[0]).map(c=>c*(1-amount));
   if(strength>0||bright!==1||amount!==1){
-    const out=C.getImageData(0,0,canvas.width,canvas.height),data=out.data,grain=random(3568);
+    const out=C.getImageData(0,0,canvas.width,canvas.height),data=out.data;
+    // The grain PRNG is random(3568) inlined; n is 0 without grain, and amount 1 / bright 1 multiply by exactly 1.
+    let a=(seed^Math.imul(3569,0x9e3779b1))>>>0;
+    const q=amount!==1||bright!==1,b0=base[0],b1=base[1],b2=base[2];
     for(let k=0;k<data.length;k+=4){
-      const n=(grain()+grain()-1)*strength*1.72;
-      data[k]=((data[k]+n)*amount+base[0])*bright;
-      data[k+1]=((data[k+1]+n)*amount+base[1])*bright;
-      data[k+2]=((data[k+2]+n)*amount+base[2])*bright;
+      let n=0;
+      if(strength>0){
+        a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);const u=((t^(t>>>14))>>>0)/4294967296;
+        a=(a+0x6D2B79F5)|0;t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);
+        n=(u+((t^(t>>>14))>>>0)/4294967296-1)*strength*1.72;
+      }
+      if(q){
+        data[k]=((data[k]+n)*amount+b0)*bright;
+        data[k+1]=((data[k+1]+n)*amount+b1)*bright;
+        data[k+2]=((data[k+2]+n)*amount+b2)*bright;
+      }else{data[k]=data[k]+n;data[k+1]=data[k+1]+n;data[k+2]=data[k+2]+n}
     }
+    if(state.subdued){subdue(canvas,state.darkText,out);return}
     C.putImageData(out,0,0);
   }
   if(state.subdued)subdue(canvas,state.darkText);
