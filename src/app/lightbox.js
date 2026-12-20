@@ -5,7 +5,7 @@ function expand(){
 function homeFrame(){$('#previewFrame').prepend(art);art.after($('#pagePreview'))}
 function collapse(){if(box.open)box.close();homeFrame()}
 box.onclose=homeFrame;
-box.onclick=e=>{if(!e.target.closest('#sample'))collapse()};$('#expand').onclick=expand;
+box.onclick=e=>{if(!e.target.closest('#sample,#cropMark'))collapse()};$('#expand').onclick=expand;
 window.addEventListener('keydown',e=>{
   if(!active)return;
   if(box.open){if(e.key.toLowerCase()==='f')collapse();return}

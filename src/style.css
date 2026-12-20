@@ -146,7 +146,8 @@ option{background:var(--panel);color:var(--text)}
 .custom-size input{width:3.7em;height:44px;text-align:center;border:1px solid var(--edge);border-radius:10px;background:var(--inset);font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums}
 .custom-size input:focus{border-color:var(--accent)}
 .custom-size span{color:var(--muted)}
-#cropMark{position:absolute;pointer-events:none;box-shadow:0 0 0 100vmax #00000094;outline:1px solid #ffffffa8;outline-offset:-1px}
+#cropMark{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 0 0 100vmax #00000094;outline:1px solid #ffffffa8;outline-offset:-1px}
+#cropMark:active{cursor:grabbing}
 .undo-row{margin-left:auto;gap:3px}
 .undo-row .separator{margin:0 7px;height:19px}
 .undo-row button{color:var(--text)}
