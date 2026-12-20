@@ -43,7 +43,7 @@ function route(){
     if(st){drafts[param]=newSession(st);beforeShuffle=null}
   }
   const entry=showingSaved&&param&&saved.find(x=>x.uid===param);
-  active=entry?newSession(entry.state):where==='design'&&Object.hasOwn(drafts,param)?drafts[param]:null;
+  active=entry?newSession(entry.state,entry.crop):where==='design'&&Object.hasOwn(drafts,param)?drafts[param]:null;
   for(const a of [$('#navGallery'),$('#navSaved')])a.removeAttribute('aria-current');
   $(showingSaved?'#navSaved':'#navGallery').setAttribute('aria-current','page');
   $('#galleryPage').hidden=!!active;$('#editPage').hidden=!active;updateCount();
@@ -53,7 +53,7 @@ function route(){
     const back=$('#back');back.href=showingSaved?'#saved':'#gallery';label(back,showingSaved?'Back to saved designs':'Back to gallery');
     document.title=def.name+' — Backdrop';$('#designTitle').textContent=def.name;$('#designBlurb').textContent=blurbs[def.id]||'';
     preview.setAttribute('aria-label',def.name+' wallpaper preview');
-    createControls(def);syncEditor();thumbIntoPreview(active.state);requestPreview();
+    createControls(def);syncEditor();placeMark();thumbIntoPreview(active.state);requestPreview();
     window.scrollTo(0,0);$('#designTitle').focus({preventScroll:true});
   }else{
     document.title=showingSaved?'Saved designs — Backdrop':'Backdrop — Wallpaper studio';

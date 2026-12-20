@@ -1,5 +1,5 @@
-// PNG sizes. The engine draws a 16:9 picture, so any other shape is the centred part of the
-// 16:9 picture that covers it, as the kit does for a page; the preview marks that part.
+// PNG sizes. The engine draws a 16:9 picture, so any other shape is the part of the 16:9 picture that
+// covers it, centred unless the frame on the preview is moved; the preview marks that part.
 const SIZES=[
   ['Desktop',[[1366,768,'HD laptop'],[1440,900,'Laptop, 16:10'],[1920,1080,'Full HD'],[1920,1200,'WUXGA, 16:10'],[2560,1440,'QHD'],
     [2560,1600,'WQXGA, 16:10'],[2560,1664,'MacBook Air 13″'],[2880,1864,'MacBook Air 15″'],[3024,1964,'MacBook Pro 14″'],
@@ -62,8 +62,9 @@ const previewWidth=()=>{
   const shown=Math.ceil(Math.max(...display)/16)*16;
   return Math.min(PREVIEW_MAX,Math.max(1920,shown));
 };
-// Where w × h sits in its cover, in cover pixels, whole pixels so nothing is resampled.
-function cropIn(w,h){const c=coverOf(w,h);return {c,x:Math.floor((c.w-w)/2),y:Math.floor((c.h-h)/2)}}
+// Where w × h sits in its cover, in cover pixels, whole pixels so nothing is resampled. The part sits where the frame
+// was left, centred by default; an axis with no travel is always centred.
+function cropIn(w,h,at=active?.crop){const c=coverOf(w,h),mx=w/c.w<=.99,my=h/c.h<=.99,fx=mx&&at?at.x:.5,fy=my&&at?at.y:.5;return {c,x:Math.floor((c.w-w)*fx),y:Math.floor((c.h-h)*fy),fx,fy,mx,my}}
 // Whether this browser can draw a canvas this big (Safari on iPhone and iPad stops at 16.7 million pixels).
 const fitCache=new Map();
 function canvasFits(w,h){
@@ -102,18 +103,43 @@ function refreshDisplay(){
   // Past PREVIEW_MAX the preview is as sharp as the screen: a move to a sharper screen redraws it.
   if(active&&!$('#editPage').hidden&&(changed&&resolution.value==='display'||!pageOn()&&previewWidth()>previewAt))requestPreview();
 }
+function placeMark(){
+  const [w,h]=chosenSize(),{c,x,y,mx,my}=cropIn(w,h),mark=$('#cropMark');
+  // A crop under 1% each way (1366 × 768 in its 1376 × 774 cover) is not worth marking.
+  mark.hidden=!mx&&!my;
+  Object.assign(mark.style,{left:x/c.w*100+'%',top:y/c.h*100+'%',width:w/c.w*100+'%',height:h/c.h*100+'%',touchAction:mx&&my?'none':mx?'pan-y':'pan-x'});
+}
 function showSize(){
   const [w,h]=chosenSize(),isCustom=resolution.value==='custom';
   sizeText.textContent=isCustom?'Custom':sizeName(w,h);
   $('#sizeIcon').innerHTML=icon(h>w||PHONES.has(w+'x'+h)?'phone':'monitor');
   customBox.hidden=!isCustom;
   if(isCustom){customW.value=custom[0];customH.value=custom[1]}
-  const {c,x,y}=cropIn(w,h),mark=$('#cropMark');
-  // A crop under 1% each way (1366 × 768 in its 1376 × 774 cover) is not worth marking.
-  mark.hidden=w/c.w>.99&&h/c.h>.99;
-  Object.assign(mark.style,{left:x/c.w*100+'%',top:y/c.h*100+'%',width:w/c.w*100+'%',height:h/c.h*100+'%'});
+  placeMark();
   label(resolution,'PNG size: '+(isCustom?'custom, ':'')+sizeName(w,h));
 }
+const cropMark=$('#cropMark');let dragCrop=null,lastTap=null;
+// The frame's spot is the session's; a saved variation showing it keeps it too.
+const keepCrop=()=>{const i=savedIndex(active.state);if(i>=0){saved[i].crop={...active.crop};store('saved',saved)}};
+cropMark.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!active)return;
+  e.preventDefault();cropMark.setPointerCapture(e.pointerId);
+  const [w,h]=chosenSize(),{c,fx,fy,mx,my}=cropIn(w,h),r=art.getBoundingClientRect();
+  dragCrop={id:e.pointerId,x:e.clientX,y:e.clientY,fx,fy,mx,my,tx:r.width*(c.w-w)/c.w,ty:r.height*(c.h-h)/c.h,moved:false};
+};
+cropMark.onpointermove=e=>{
+  const d=dragCrop;if(d?.id!==e.pointerId)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<=6)return;d.moved=true;
+  const clamp=v=>Math.min(1,Math.max(0,v));
+  if(d.mx)active.crop.x=clamp(d.fx+dx/d.tx);if(d.my)active.crop.y=clamp(d.fy+dy/d.ty);
+  placeMark();
+};
+cropMark.onpointerup=e=>{
+  const d=dragCrop;if(d?.id!==e.pointerId||d.moved)return;
+  if(lastTap&&e.timeStamp-lastTap.t<300&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap=null;active.crop={x:.5,y:.5};placeMark();keepCrop()}
+  else lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};
+};
+cropMark.onlostpointercapture=()=>{if(dragCrop?.moved)keepCrop();dragCrop=null};
 fillSizes();
 {
   const stored=load('size',null),old=load('width',null);
@@ -156,20 +182,20 @@ for(const [input,i] of [[customW,0],[customH,1]]){
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.onchange()}};
 }
 // Cut the PNG out of the 16:9 picture: whole pixels from a full-size picture, scaled from a smaller one.
-function cropTo(source,w,h){
-  const {c,x,y}=cropIn(w,h),f=source.width/c.w;
+function cropTo(source,w,h,at){
+  const {c,x,y,fx,fy}=cropIn(w,h,at),f=source.width/c.w;
   if(f===1&&x===0&&y===0&&source.height===h&&source.width===w)return source;
   const out=document.createElement('canvas');out.width=w;out.height=h;
   const g=out.getContext('2d',{alpha:false});
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   if(f===1)g.drawImage(source,x,y,w,h,0,0,w,h);
-  else g.drawImage(source,(c.w-w)/2*f,(c.h-h)/2*f,w*f,h*f,0,0,w,h);
+  else g.drawImage(source,(c.w-w)*fx*f,(c.h-h)*fy*f,w*f,h*f,0,0,w,h);
   return out;
 }
 $('#export').onclick=async()=>{
   refreshDisplay();
   if(pageOn()){exportPage();return}
-  const [w,h]=chosenSize(),cover=coverOf(w,h),snapshot=clone(active.state),id=imageKey(snapshot)+':'+cover.w;
+  const [w,h]=chosenSize(),cover=coverOf(w,h),snapshot=clone(active.state),at={...active.crop},id=imageKey(snapshot)+':'+cover.w;
   if(!canvasFits(w,h)){say('That size is more than this browser can draw. Choose a smaller one.');return}
   const btn=$('#export');btn.disabled=true;btn.innerHTML='<i class="spinner"></i><span>Rendering</span>';
   try{
@@ -189,7 +215,7 @@ $('#export').onclick=async()=>{
     // A picture that needs no crop gets a canvas of its own (put() closes the bitmap); a cropped one goes straight
     // from the bitmap into the target. Either way the bitmap is closed, also when the crop fails.
     try{
-      target=cropTo(source,w,h);
+      target=cropTo(source,w,h,at);
       if(bitmap&&target===bitmap){target=canvasOf(drawn);put(target,bitmap);bitmap=null}
     }finally{bitmap?.close?.()}
     const mine=target!==preview;

@@ -15,24 +15,25 @@ function withNewSettings(s){
   if(d&&v&&typeof v==='object')for(const c of d.controls)if(!Object.hasOwn(v,c.id))v[c.id]=c.init;
   return s;
 }
+const cropOf=c=>{const f=v=>Number.isFinite(v)?Math.min(1,Math.max(0,v)):.5;return {x:f(c?.x),y:f(c?.y)}};
 let saved=load('saved',[]);saved=Array.isArray(saved)?saved.map(withNewSettings).filter(validSaved):[];
-for(const {state} of saved){
+for(const s of saved){const {state}=s;
   if(!Number.isFinite(state.intensity))state.intensity=100;
-  state.subdued=state.subdued===true;state.darkText=state.darkText===true;
+  state.subdued=state.subdued===true;state.darkText=state.darkText===true;s.crop=cropOf(s.crop);
 }
 const savedIndex=state=>saved.findIndex(x=>imageKey(state)===imageKey(x.state));
 function updateCount(){
   $('#savedCount').textContent=saved.length;$('#savedCount').hidden=!saved.length;
 }
-function bookmark(state){
+function bookmark(state,crop){
   const i=savedIndex(state);
-  if(i<0)saved.unshift({uid:Date.now().toString(36)+newSeed().toString(36),state:clone(state)});
+  if(i<0)saved.unshift({uid:Date.now().toString(36)+newSeed().toString(36),state:clone(state),crop:cropOf(crop)});
   else saved.splice(i,1);
   const ok=store('saved',saved);
   say(i<0?(ok?'Design saved in this browser':'Saved for this session only'):(ok?'Removed from saved designs':'Removed for this session'));
   updateCount();
 }
-const newSession=state=>({state:clone(state),past:[],future:[]});
+const newSession=(state,crop)=>({state:clone(state),past:[],future:[],crop:cropOf(crop)});
 // Use one foreground selection throughout the gallery. Saved items always
 // reopen exactly as bookmarked, including those from earlier versions.
 const lookOf=st=>({subdued:st.subdued===true,darkText:st.darkText===true});
@@ -154,7 +155,7 @@ function fillGallery(){
     const sync=()=>{const on=savedIndex(state)!==-1;setPressed(b,on);label(b,on?'Remove '+name+' from saved designs':'Save '+name)};
     sync();
     b.onclick=()=>{
-      bookmark(state);
+      bookmark(state,showingSaved?undefined:drafts[state.id].crop);
       if(!showingSaved){sync();return}
       // The cards are rebuilt: put focus on the card that took this one's place, the last, or the empty state's button.
       const at=[...cards.children].indexOf(card);
