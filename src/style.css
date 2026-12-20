@@ -185,7 +185,8 @@ option{background:var(--panel);color:var(--text)}
 .switch input:checked+i{background:var(--gold)}
 .switch input:checked+i:after{transform:translateX(15px);background:#221e15}
 .switch input:focus-visible+i{outline:2px solid var(--text);outline-offset:3px}
-#message{position:fixed;z-index:11;bottom:32px;left:50%;transform:translateX(-50%);color:var(--on-active);background:var(--active);font-size:.9375rem;font-weight:700;border-radius:12px;box-shadow:0 8px 35px #0003;padding:13px 20px;max-width:90%;width:max-content;text-align:center}
+#message{position:fixed;z-index:11;bottom:32px;left:50%;transform:translateX(-50%);color:var(--on-active);background:var(--active);font-size:.9375rem;font-weight:700;border-radius:12px;box-shadow:0 8px 35px #0003;padding:13px 20px;max-width:90%;width:max-content;text-align:center;opacity:0;pointer-events:none}
+#message.show{opacity:1}
 #lightbox{position:fixed;inset:0;margin:0;background:#070809;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:none;overflow:hidden}
 #lightbox::backdrop{background:#070809}
 #fullImage{width:100%;height:100%;display:grid;place-items:center}

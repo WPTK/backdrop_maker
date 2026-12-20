@@ -153,7 +153,15 @@ function fillGallery(){
     const b=document.createElement('button');b.className='icon-button mark-save';b.innerHTML=icon('bookmark');
     const sync=()=>{const on=savedIndex(state)!==-1;setPressed(b,on);label(b,on?'Remove '+name+' from saved designs':'Save '+name)};
     sync();
-    b.onclick=()=>{bookmark(state);if(showingSaved)fillGallery();else sync()};
+    b.onclick=()=>{
+      bookmark(state);
+      if(!showingSaved){sync();return}
+      // The cards are rebuilt: put focus on the card that took this one's place, the last, or the empty state's button.
+      const at=[...cards.children].indexOf(card);
+      fillGallery();
+      const marks=all('#cards .mark-save');
+      (marks[Math.min(at,marks.length-1)]??$('#browse')).focus();
+    };
     card.append(tile,b);cards.append(card);scheduleTile(tile.firstChild,state);
   }
 }
