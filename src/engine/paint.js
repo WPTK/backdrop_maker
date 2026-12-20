@@ -32,6 +32,11 @@ function paint(canvas,state){
   const ramp=Array.from({length:513},(_,i)=>{const k=min(3,i>>7);return blend(p[k],p[k+1],i/128-k)});
   const shade=t=>ramp[round(sat(t)*512)],rgbRamp=ramp.map(rgb);
   const rect=(col,x=0,y=0,w=W,h=H)=>{C.fillStyle=col;C.fillRect(x,y,w,h)};
+  // A scratch canvas. A browser with no OffscreenCanvas draws on the main thread only, where a canvas element does.
+  const offscreen=(w,h)=>{
+    if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);
+    const c=document.createElement('canvas');c.width=w;c.height=h;return c;
+  };
   function stops(g,list){for(let i=0;i<list.length;i++){const e=list[i];if(Array.isArray(e))g.addColorStop(e[0],e[1]);else g.addColorStop(i/(list.length-1),e)}return g}
   const linear=(x,y,a,b,...cols)=>stops(C.createLinearGradient(x,y,a,b),cols);
   const vertical=(start,end,...cols)=>linear(0,start,0,end,...cols);

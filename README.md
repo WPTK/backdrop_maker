@@ -122,6 +122,7 @@ has, from `paint.js`:
 | `noise(x, y)`, `fbm(x, y, octaves, persistence)`, `field(fn)` | value noise, fractal noise, and a fill of the whole canvas pixel by pixel, at the canvas's own resolution |
 | `shade(t)`, `blend(a, b, t)`, `alpha(col, a)`, `rgb(col)` | a colour along the palette (0 to 1), a mix of two colours, a colour with alpha, a colour's [r, g, b] |
 | `rect`, `circle`, `halo`, `line`, `path`, `terrain`, `linear`, `vertical`, `radial`, `stops`, `rotate` | drawing shorthands |
+| `offscreen(w, h)` | a scratch canvas of that size in pixels. Use it instead of `new OffscreenCanvas`, which some browsers lack |
 | `star`, `starField`, `sun` | sky pieces |
 | `sat`, `mix`, `smooth`, `P` (π), `T` (2π), `rad` (π/180), and from `Math` only `sin`, `cos`, `pow`, `sqrt`, `abs`, `exp`, `floor`, `min`, `max`, `round`, `hypot` | arithmetic. Write any other `Math` function in full (`Math.ceil`, `Math.atan2`, ...). `sign()` is the seeded ±1 above, not `Math.sign` |
 

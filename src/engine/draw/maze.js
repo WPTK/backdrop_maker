@@ -133,7 +133,7 @@
         for(let i=0;i<Q.length;i++){const k=Q[i];for(let r=0;r<4;r++)if(mk[k]>>r&1&&D[k+off[r]]<0){D[k+off[r]]=D[k]+1;Q.push(k+off[r])}}
         for(const k of flow)U[k]=(1-cos(D[k]/per*T))/2;
       }
-      const gs=min(s,2),w=Math.ceil(canvas.width*gs/s),h2=Math.ceil(canvas.height*gs/s),buf=new OffscreenCanvas(w,h2),img=buf.getContext('2d').createImageData(w,h2),px=img.data;
+      const gs=min(s,2),w=Math.ceil(canvas.width*gs/s),h2=Math.ceil(canvas.height*gs/s),buf=offscreen(w,h2),img=buf.getContext('2d').createImageData(w,h2),px=img.data;
       for(let j=0,o=0;j<h2;j++){
         const gy=((j+.5)/gs-oy)/d,y0=round(gy),fy=gy-y0,ay=abs(fy);
         for(let i=0;i<w;i++,o+=4){
