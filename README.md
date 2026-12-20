@@ -166,11 +166,16 @@ seeded helpers, never `Math.random()` or the time.
 
 The page's addresses are hashes, so they work from disk too: `#gallery`, `#saved`, `#design/<id>`
 (that design in the editor) and `#saved/<uid>`. `#design/<id>/<settings>` opens a design with
-settings: URI-encoded JSON `{seed, colors, values, brightness, grain, subdued}`, each optional.
-Anything in it that makes no sense keeps the design's default, a setting is held to its range and
-step, and each such link is applied once per page load. Saved variations and the page's preferences
-(theme, finish, sizes, Page background settings) are kept in the browser's local storage, under keys
-starting `backdrop.1.`; unsaved edits last until the page is closed.
+settings: URI-encoded JSON `{seed, colors, values, brightness, intensity, grain, subdued, darkText,
+crop}`, each optional, `crop` being the frame's position `{x, y}`, each 0 to 1. Anything in it that
+makes no sense keeps the design's default, a setting is held to its range and step, and each such
+link is applied once per page load. While a design is open, the editor keeps the address in this
+form, so the browser's Share or a bookmark carries the exact variation; the rewrite adds no step to
+Back. Saved variations, unsaved edits to the gallery's designs and the page's preferences (theme,
+finish, sizes, Page background settings) are kept in the browser's local storage, under keys
+starting `backdrop.1.`, so they survive a reload; undo history lasts until the page is closed. In
+the Saved view, **Export saved** writes them to `backdrop-saved.json` and **Import** adds such a
+file's variations, skipping those already there.
 
 ## The kit inside
 
