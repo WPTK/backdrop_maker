@@ -83,6 +83,7 @@
           <span aria-hidden="true">×</span>
           <input type="text" id="customH" autocomplete="off" inputmode="numeric" aria-label="Height in pixels" title="Height in pixels, 160 to 8192">
         </div>
+        <button class="action" id="setButton" title="Export several sizes at once"><i></i></button>
         <button class="primary action" id="export"><i data-icon="download"></i><span>Export PNG</span></button>
       </div>
     </div>
@@ -176,11 +177,31 @@
         <div id="finish"></div>
       </aside>
     </div>
+    <div id="dock">
+      <button id="dockSize" type="button" title="Change the size"></button>
+      <button class="action" id="dockSave"></button>
+      <button class="primary action" id="dockExport"></button>
+    </div>
   </section>
 </main>
 <dialog id="lightbox" aria-label="Expanded wallpaper preview">
   <div id="fullImage"></div>
   <button class="icon-button" id="collapse" title="Close preview (Esc)" aria-label="Close preview"><i data-icon="close"></i></button>
+</dialog>
+<dialog id="sheet">
+  <div id="sheetPics"></div>
+  <p id="sheetHint"></p>
+  <p id="sheetNote"></p>
+  <div class="row sheet-actions">
+    <button class="action" id="sheetShare" hidden><span>Share</span></button>
+    <button class="primary action" id="sheetDownload"><i data-icon="download"></i><span>Download</span></button>
+    <button class="icon-button border" id="sheetClose" title="Close"><i data-icon="close"></i></button>
+  </div>
+</dialog>
+<dialog id="sizeSet">
+  <div class="set-head"><h2>Export a set</h2><button class="icon-button" id="setClose" title="Close"><i data-icon="close"></i></button></div>
+  <div id="setList"></div>
+  <div class="row set-foot"><span id="setCount"></span><button class="primary action" id="exportSet"><i data-icon="download"></i><span>Export set</span></button></div>
 </dialog>
 <div id="message" role="status" aria-live="polite"></div>
 <noscript>This wallpaper editor needs JavaScript. All images are generated on your device.</noscript>

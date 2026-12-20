@@ -195,6 +195,29 @@ option{background:var(--panel);color:var(--text)}
 #collapse{position:absolute;right:21px;top:21px;color:white;background:#111319b8;border:1px solid #ffffff42;border-radius:50%}
 #collapse:hover{background:#18181a}
 body:has(dialog[open]){overflow:hidden}
+#setButton{width:44px;padding:0}
+#setButton .ico{width:19px;height:19px}
+#sheet,#sizeSet{border:1px solid var(--edge);border-radius:15px;background:var(--panel);color:var(--text);padding:16px;width:min(720px,100vw - 24px);max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
+#sizeSet{width:min(460px,100vw - 24px)}
+#sheet::backdrop,#sizeSet::backdrop{background:#000b}
+#sheet[open],#sizeSet[open]{display:flex;flex-direction:column;gap:12px}
+#sheetPics{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior:contain;min-height:0}
+#sheetPics figure{margin:0;flex:0 0 auto;scroll-snap-align:center;text-align:center}
+#sheetPics figure:first-child{margin-left:auto}
+#sheetPics figure:last-child{margin-right:auto}
+#sheetPics img{display:block;width:auto;height:auto;max-width:calc(100vw - 58px);max-height:58vh;border-radius:8px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#sheetPics figcaption{margin-top:6px;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#sheetHint{color:var(--text);font-weight:700;text-align:center}
+#sheetNote{font-size:.875rem;text-align:center}
+#sheetNote:empty{display:none}
+.sheet-actions{justify-content:flex-end}
+.set-head{display:flex;align-items:center;justify-content:space-between}
+#setList{overflow-y:auto;overscroll-behavior:contain;min-height:0;margin:0 -4px;padding:0 4px}
+.set-group{font-size:.8125rem;font-weight:700;color:var(--muted);margin:12px 0 2px}
+.set-row{display:flex;align-items:center;gap:12px;min-height:44px;font-size:.9375rem;cursor:pointer}
+.set-row input{width:22px;height:22px;flex-shrink:0;accent-color:var(--gold);margin:0}
+#setCount{margin-right:auto;color:var(--muted);font-size:.875rem}
+#dock{display:none}
 @media(min-width:1640px){
   .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cards.compact{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -271,8 +294,16 @@ body:has(dialog[open]){overflow:hidden}
   #editPage .edit-head{margin-top:21px;row-gap:16px;margin-bottom:8px}
   .edit-actions{width:100%}
   .edit-actions .resolution{margin-left:auto}
-  /* with Custom: Save and the menu, then the two boxes and Export, in the order Tab takes them */
-  .edit-actions:has(#customSize:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"save . menu" "size size export";align-items:center;row-gap:8px}
+  #dock.on{display:flex;align-items:center;gap:8px;position:fixed;z-index:10;left:0;right:0;bottom:0;padding:8px var(--gutter) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  #dock .action{height:40px;padding:0 13px;font-size:.875rem;gap:7px}
+  #dock .ico{width:17px;height:17px}
+  #dockSize{margin-right:auto;height:40px;padding:0 4px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  #dockSave[aria-pressed=true]{color:var(--accent)}
+  #editPage{padding-bottom:env(safe-area-inset-bottom)}
+  body:has(#dock.on) #message{bottom:calc(72px + env(safe-area-inset-bottom))}
+  /* with Custom: Save and the menu, then the two boxes, Export set and Export, in the order Tab takes them */
+  .edit-actions:has(#customSize:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"save . menu menu" "size size set export";align-items:center;row-gap:8px}
+  .edit-actions:has(#customSize:not([hidden])) #setButton{grid-area:set}
   .edit-actions:has(#customSize:not([hidden])) #save{grid-area:save;justify-self:start}
   .edit-actions:has(#customSize:not([hidden])) .resolution{grid-area:menu;justify-self:end;margin-left:0}
   .edit-actions:has(#customSize:not([hidden])) .custom-size{grid-area:size;justify-self:end}
@@ -281,6 +312,7 @@ body:has(dialog[open]){overflow:hidden}
   .title-row h1{font-size:1.8rem}
 }
 @media(max-width:570px){
+  #setButton{width:40px}
   .brand{font-size:1.3125rem;gap:6px}
   .mark{width:29px;height:29px}
   .mast-inner{height:61px}

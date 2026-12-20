@@ -58,7 +58,7 @@ function syncPage(){
   const s=$('#pageStrength');s.value=pageOpts.strength;$('#pageStrengthOut').textContent=pageOpts.strength+(pageOpts.strength===50?' (as tuned)':'');
   s.style.setProperty('--fill',pageOpts.strength+'%');
   $('.palette-area').hidden=on&&pageOpts.own;
-  $('#sampleButton').hidden=on;if(on&&!sample.hidden)$('#sampleButton').click();
+  $('#setButton').hidden=on;$('#sampleButton').hidden=on;if(on&&!sample.hidden)$('#sampleButton').click();
   $('#editorInk').parentElement.hidden=on||$('#editorInk').parentElement.hidden;
   $('#settings').setAttribute('aria-label',on?'Page background settings':'Wallpaper settings');
   label($('#export'),on?'Export the background as drawn behind this page':'Export PNG');
@@ -94,10 +94,7 @@ function exportPage(){
   if(p.strength>0)kit.guard(cv,{palette:pal,width:W,content,strength:p.strength,target:p.subdued?.95:null});
   cv.toBlob(b=>{
     if(!b){fail('PNG encoding failed');return}
-    const url=URL.createObjectURL(b),a=document.createElement('a');
-    a.download=byId[st.id].name.toLowerCase().replace(/ /g,'-')+'-'+st.seed+'-page-'+(pageOpts.dark?'dark':'light')+'-'+W+'x'+H+'.png';
-    a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    say('PNG ready · '+W+' × '+H+' · page background');
+    deliver([{blob:b,name:byId[st.id].name.toLowerCase().replace(/ /g,'-')+'-'+st.seed+'-page-'+(pageOpts.dark?'dark':'light')+'-'+W+'x'+H+'.png',w:W,h:H}],'PNG ready · '+W+' × '+H+' · page background');
   },'image/png');
   }catch(e){fail(e)}
 }
