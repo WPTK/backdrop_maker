@@ -3,7 +3,11 @@ let merging=null,settings=[],paletteName='';
 const builtIn=n=>(n=n.toLowerCase())==='custom'||Object.keys(palettes).some(x=>x.toLowerCase()===n);
 const locks=(o=>({palette:o?.palette===true,settings:o?.settings===true}))(load('locks',{}));
 let myPalettes=load('palettes',[]);
-myPalettes=(Array.isArray(myPalettes)?myPalettes:[]).filter(p=>p&&typeof p.name==='string'&&p.name.trim()&&p.name.trim().length<=24&&Array.isArray(p.colors)&&p.colors.length===5&&p.colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))).map(p=>({name:p.name.trim(),colors:[...p.colors]})).filter((p,i,a)=>!builtIn(p.name)&&a.findIndex(q=>q.name.toLowerCase()===p.name.toLowerCase())===i);
+myPalettes=(Array.isArray(myPalettes)?myPalettes:[]).filter(p=>p&&typeof p.name==='string'&&p.name.trim()&&p.name.trim().length<=24&&Array.isArray(p.colors)&&p.colors.length===5&&p.colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))).map(p=>({name:p.name.trim(),colors:[...p.colors]}));
+// A saved palette named like a built-in, or like an earlier saved one, keeps its colours and takes the smallest free ' 2', ' 3'... suffix.
+{const used=new Set(myPalettes.map(p=>p.name.toLowerCase()));let renamed=false;
+  const first=new Set();myPalettes=myPalettes.map(p=>{const k=p.name.toLowerCase();if(!builtIn(p.name)&&!first.has(k)){first.add(k);return p}let i=2,n;while(builtIn(n=p.name.slice(0,22-String(i).length)+' '+i)||used.has(n.toLowerCase()))i++;used.add(n.toLowerCase());renamed=true;return {...p,name:n}});
+  if(renamed)store('palettes',myPalettes)}
 const getValue=(st,c)=>c.global?st[c.id]:st.values[c.id];
 const setValue=(st,c,value)=>{if(c.global)st[c.id]=value;else st.values[c.id]=value};
 function updateUndo(){
@@ -69,21 +73,29 @@ function paletteOpen(open,focus=false){
       menu.style.maxHeight=Math.max(160,innerHeight-reserve-menu.getBoundingClientRect().top-12)+'px';
     }
     const target=menu.querySelector('[aria-pressed=true]')||menu.querySelector('[data-palette]');
-    menu.scrollTop=target.offsetTop-menu.clientHeight/2+21;
+    menu.scrollTop=target.offsetTop-(menu.clientHeight+26)/2+target.offsetHeight/2;     // 26: the sticky heading covers the top
     if(focus)target.focus({preventScroll:true});
   }else if(focus)b.focus({preventScroll:true});
 }
-for(const [name,colors] of Object.entries(palettes)){
-  const b=document.createElement('button');b.innerHTML=name+dots(colors);b.dataset.palette=name;
-  b.onclick=()=>{commit(s=>s.colors=[...colors]);paletteOpen(false,true)};
-  $('#paletteMenu').append(b);
+for(const [heading,names] of paletteGroups){
+  const h=document.createElement('div'),grid=document.createElement('div');
+  h.className='pgroup';h.textContent=heading;grid.className='pgrid';
+  grid.append(...names.map(name=>{
+    const b=document.createElement('button');b.className='strip';b.dataset.palette=name;b.title=name;
+    b.innerHTML=palettes[name].map(c=>'<b style="background:'+c+'"></b>').join('');
+    b.onclick=()=>commit(s=>s.colors=[...palettes[name]]);
+    return b;
+  }));
+  $('#paletteMenu').append(h,grid);
 }
 function fillPalettes(){
-  all('#paletteMenu .mine').forEach(r=>r.remove());
-  $('#paletteMenu').prepend(...myPalettes.map(p=>{
+  all('#paletteMenu .mine,#paletteMenu .minehead').forEach(r=>r.remove());
+  if(!myPalettes.length)return;
+  const head=document.createElement('div');head.className='pgroup minehead';head.textContent='My palettes';
+  $('#paletteMenu').prepend(head,...myPalettes.map(p=>{
     const row=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button'),n=document.createElement('span');
     row.className='mine';n.textContent=p.name;b.append(n);b.insertAdjacentHTML('beforeend',dots(p.colors));b.dataset.palette=p.name;
-    b.onclick=()=>{commit(s=>s.colors=[...p.colors]);paletteOpen(false,true)};
+    b.onclick=()=>commit(s=>s.colors=[...p.colors]);
     x.className='drop';x.type='button';x.title='Delete '+p.name;x.innerHTML=icon('close');
     x.onclick=()=>{myPalettes=myPalettes.filter(q=>q!==p);store('palettes',myPalettes);fillPalettes();syncPalette();say('Deleted '+p.name)};
     row.append(b,x);return row;
@@ -111,8 +123,8 @@ $('#paletteButton').onclick=()=>paletteOpen($('#paletteMenu').hidden,true);
 document.addEventListener('pointerdown',e=>{if(!$('#paletteMenu').hidden&&!e.target.closest('#paletteButton,#paletteMenu'))paletteOpen(false)});
 document.addEventListener('focusin',e=>{if(!$('#paletteMenu').hidden&&!e.target.closest('#paletteButton,#paletteMenu'))paletteOpen(false)});
 $('#paletteMenu').onkeydown=e=>{
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    e.preventDefault();const dir=e.key==='ArrowDown'?1:-1,b=all('#paletteMenu [data-palette]');
+  if(['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)&&e.target.dataset.palette){
+    e.preventDefault();const dir=/Down|Right/.test(e.key)?1:-1,b=all('#paletteMenu [data-palette]');
     b[(b.indexOf(e.target)+dir+b.length)%b.length].focus();
   }
 };

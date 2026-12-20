@@ -4,6 +4,8 @@ A gallery of 86 procedurally drawn wallpapers in one HTML page. Pick a design, c
 palette, seed, brightness and grain, save variations, and export a PNG at the size of your screen,
 at common desktop and phone sizes, or at any size up to 8192 pixels a side. Everything is drawn on
 your device, and the page works offline, straight from disk.
+The palette menu lists 175 built-in palettes in eleven groups (nature, sky and weather, science, art and design,
+scientific color maps, chart palettes, retro computers, editor themes, standards and transit, games, food), above your own saved ones.
 
 The page is one file, `backdrop_maker.html`, built from the sources in this folder. This folder holds
 everything it needs, so it can be copied or published on its own.  You can see an example of the page
