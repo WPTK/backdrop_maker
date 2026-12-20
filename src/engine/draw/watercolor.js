@@ -1,7 +1,7 @@
   function watercolor(){
     const dark=rgb(p[0]).reduce((a,b)=>a+b)<430,G=rgb(p[0]),soft=v.bleed*.01,ng=v.layers,n=v.washes,gs=r=>(r()+r()+r()+r()-2)*1.73;
     // pigment densities add up, one pigment per channel (C: three, C2: the fourth); colour is Beer-Lambert per pixel
-    const cw=canvas.width,ch=canvas.height,N=cw*ch,C2=new OffscreenCanvas(cw,ch).getContext('2d',{alpha:false}),U=.0047;
+    const cw=canvas.width,ch=canvas.height,N=cw*ch,C2=offscreen(cw,ch).getContext('2d',{alpha:false}),U=.0047;
     C2.setTransform(s,0,0,s,0,0);C2.fillStyle='#000';C2.fillRect(0,0,W,H);rect('#000');
     const K=(dark?[p[4],p[3],p[2],p[3]]:[p[1],p[2],p[3],p[4]]).map(c=>{
       const k=rgb(c).map((x,i)=>-Math.log(min(1,max(.03,dark?(256-x)/(256-G[i]):(x+1)/(G[i]+1))))),l=max(.03,.3*k[0]+.59*k[1]+.11*k[2]);
