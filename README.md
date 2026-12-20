@@ -30,11 +30,27 @@ move the change into `src/`, or pass `--force`. Edit the sources, not the built 
 
 Inside the Backdrop kit's project the page is written one folder up instead; see the end of this file.
 
+## Running in Docker
+
+```
+docker compose up -d --build backdrop-maker
+```
+
+The image builds the page with `build.py`, then serves it with Caddy, compressed, as a non-root user on a
+read-only filesystem. `compose.yaml` publishes it on port 8092. To update, pull and rebuild:
+
+```
+git pull --ff-only
+docker compose build --pull backdrop-maker
+docker compose up -d backdrop-maker
+```
+
 ## What's where
 
 | path | what it holds |
 |---|---|
 | `build.py` | the build: puts `src/page.html` and what it includes together into one page |
+| `Dockerfile`, `Caddyfile`, `compose.yaml` | the container: build the page, serve it with Caddy on port 8092 |
 | `src/page.html` | the page itself: head, markup, and include lines for everything else, in order |
 | `src/style.css` | all the page's CSS |
 | `src/fonts/` | DM Sans, regular and bold, as WOFF, and its licence (`OFL.txt`) |
