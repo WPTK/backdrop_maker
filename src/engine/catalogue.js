@@ -577,7 +577,7 @@ const addedDesigns=[
   design('chladni','Chladni Plate','Abstract','Stardust',283716,6,[
     choice('plate','Plate',0,['Square','Round']),range('modes','Vibration modes',2,1,3),
     range('detail','Pattern detail',7,3,12),range('line','Line width',2.6,.8,6,'',.1),
-    range('grain','Sand grain',60,0,100,'%')]),
+    range('sand','Sand grain',60,0,100,'%')]),
   design('clifford','Strange Silk','Fractal','Stardust',361094,6,[
     choice('family','Map',0,['Clifford','de Jong']),range('detail','Detail',6,3,16,'M'),
     range('glow','Glow',90,60,200,'%',5),range('fill','Frame fill',70,0,100,'%'),
@@ -677,7 +677,7 @@ const addedDesigns=[
     range('shine','Surface shine',50,0,100,'%'),range('reach','Ring reach',100,40,220,'%')]),
   design('riso','Risograph','Pattern','Bauhaus',771034,3,[
     range('dots','Dot size',16,8,36),range('inks','Ink layers',3,2,3),
-    range('misreg','Misregistration',5,0,14),range('grain','Paper speckle',100,0,200,'%',10)]),
+    range('misreg','Misregistration',5,0,14),range('speckle','Paper speckle',100,0,200,'%',10)]),
   design('rivers','River Delta','Landscape','Glacier',5832,5,[
     range('branches','Tributaries',45,0,100,'%'),range('relief','Valley size',100,50,170,'%'),
     range('width','River width',100,50,220,'%'),range('flow','Flow direction',90,0,270,'°',5),
@@ -730,7 +730,7 @@ const addedDesigns=[
   design('wallgroup','Damask','Pattern','Brass',2000,10,[
     choice('group','Symmetry',1,['Square','Hexagonal','Triangular','Brick']),
     range('cell','Tile size',380,200,520,'',10),range('bands','Colour bands',4,3,7),
-    range('detail','Motif detail',38,10,100,'%',5),range('line','Line weight',40,5,100,'%',5),
+    range('detail','Motif detail',40,10,100,'%',5),range('line','Line weight',40,5,100,'%',5),
     range('angle','Rotation',0,-90,90,'°',5)]),
   design('wheat','Wheat Field','Landscape','Terracotta',2209,6,[
     range('wind','Wind strength',80,0,160,'%'),range('sun','Sun height',30,0,100,'%'),

@@ -16,11 +16,26 @@
       halo(x,y,14,c,.5);circle(x,y,2+lr()*3.5,alpha(c,1));
     }
     // sharp copy, then a blurred one that is the fogged glass
-    const A=offscreen(cw,ch),Ac=A.getContext('2d');
-    C.save();C.setTransform(1,0,0,1,0,0);Ac.drawImage(canvas,0,0);
-    const B=offscreen(cw,ch),Bc=B.getContext('2d');
-    Bc.filter='blur('+((5+17*fog)*s)+'px)';Bc.drawImage(A,0,0);Bc.filter='none';
-    C.drawImage(B,0,0);C.restore();
+    // up to 4096 px with ctx.filter support: a full-size blur. Otherwise (no filter support, or a huge export) the
+    // blur runs on a shrunken copy and is stretched back, so no second full-size canvas is needed
+    const br=(5+17*fog)*s;
+    C.save();C.setTransform(1,0,0,1,0,0);
+    const hasF='filter' in C&&typeof C.filter==='string';
+    const A=offscreen(cw,ch),Ac=A.getContext('2d');Ac.drawImage(canvas,0,0);
+    if(hasF&&cw<=4096){
+      const B=offscreen(cw,ch),Bc=B.getContext('2d');
+      Bc.filter='blur('+br+'px)';Bc.drawImage(A,0,0);Bc.filter='none';
+      C.drawImage(B,0,0);
+    }else{
+      const k=hasF?2:max(2,round(br*1.5)),sw=floor(cw/k)+1,sh=floor(ch/k)+1;
+      const S=offscreen(sw,sh),Sc=S.getContext('2d');
+      Sc.imageSmoothingQuality='high';
+      if(hasF)Sc.filter='blur('+br/k+'px)';
+      Sc.drawImage(A,0,0,cw,ch,0,0,sw,sh);Sc.filter='none';
+      C.imageSmoothingEnabled=true;C.imageSmoothingQuality='high';
+      C.drawImage(S,0,0,sw,sh,0,0,cw,ch);
+    }
+    C.restore();
     const veil=blend(p[1],p[2],.4);
     rect(vertical(0,H,alpha(veil,.04+.1*fog),alpha(veil,.08+.2*fog)));
     const dr=random(21);

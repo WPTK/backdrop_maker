@@ -1,7 +1,7 @@
   function chladni(){
     const D=floor(v.detail),modes=floor(v.modes),round_=v.plate>=1;
     const w=canvas.width,h=canvas.height,hs=w/W;
-    const lw=v.line,grainK=v.grain/100;
+    const lw=v.line,grainK=v.sand/100;
     const c0=rgb(p[0]),c1=rgb(p[1]),c2=rgb(p[2]),c4=rgb(p[4]);
     const hash=(x,y)=>{let q=Math.imul(x*374761393+y*668265263,1274126177);q^=q>>>13;q=Math.imul(q,1103515245);return ((q^(q>>>16))>>>0)/4294967296};
     const M=[];

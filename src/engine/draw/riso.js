@@ -1,5 +1,5 @@
   function riso(){
-    const cell=v.dots,nl=round(v.inks),gAmt=v.grain/100,mis=v.misreg;
+    const cell=v.dots,nl=round(v.inks),gAmt=v.speckle/100,mis=v.misreg;
     const lum=c=>rgb(c).reduce((a,b)=>a+b,0),base=lum(p[0])>lum(p[4])?p[0]:p[4],paper=blend(base,'#ffffff',.15);
     rect(paper);
     const gr=random(8);
