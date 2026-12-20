@@ -174,7 +174,7 @@ $('#export').onclick=async()=>{
   const btn=$('#export');btn.disabled=true;btn.innerHTML='<i class="spinner"></i><span>Rendering</span>';
   try{
     // Snapshot at click time, even if the user continues to edit while PNG encoding runs.
-    let source=preview,drawn=cover.w;
+    let source=preview,drawn=cover.w,bitmap=null;
     if(lastFull!==id){
       if(cover.w<=PREVIEW_MAX){
         if(startPending)startPending();
@@ -182,11 +182,20 @@ $('#export').onclick=async()=>{
       }
       if(lastFull!==id){
         drawn=drawableWidth(cover.w);
-        const image=await (snapshot.id==='allcolors'?liveRender:pngRender)(snapshot,drawn);source=canvasOf(drawn);put(source,image);   // the preview's worker holds All The Colors' grid
+        bitmap=await (snapshot.id==='allcolors'?liveRender:pngRender)(snapshot,drawn);source=bitmap;   // the preview's worker holds All The Colors' grid
       }
     }
-    const target=cropTo(source,w,h);
-    const blob=await new Promise((resolve,reject)=>target.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed')),'image/png'));
+    let target;
+    // A picture that needs no crop gets a canvas of its own (put() closes the bitmap); a cropped one goes straight
+    // from the bitmap into the target. Either way the bitmap is closed, also when the crop fails.
+    try{
+      target=cropTo(source,w,h);
+      if(bitmap&&target===bitmap){target=canvasOf(drawn);put(target,bitmap);bitmap=null}
+    }finally{bitmap?.close?.()}
+    const mine=target!==preview;
+    let blob;
+    try{blob=await new Promise((resolve,reject)=>target.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed')),'image/png'))}
+    finally{if(mine)target.width=target.height=0}
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     const name=byId[snapshot.id].name.toLowerCase().replace(/ /g,'-');
     const suffix=snapshot.subdued?(snapshot.darkText?'-subdued-dark-text':'-subdued-light-text'):'';
