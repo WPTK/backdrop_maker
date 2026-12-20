@@ -11,7 +11,9 @@ function cropView(on){
 }
 function collapse(){if(box.open)box.close();homeFrame()}
 box.onclose=homeFrame;
-box.onclick=e=>{if(!e.target.closest('#sample,#cropMark,#fullCrop'))collapse()};$('#expand').onclick=expand;
+// A double-tap that recentres moves the frame from under the finger, so its click lands on the picture: not a tap to close.
+let frameUp=-1e3;cropMark.addEventListener('pointerup',e=>{frameUp=e.timeStamp});
+box.onclick=e=>{if(!e.target.closest('#sample,#cropMark,#fullCrop')&&e.timeStamp-frameUp>500)collapse()};$('#expand').onclick=expand;
 $('#fullCrop').onclick=()=>cropView(!box.classList.contains('cropped'));
 window.addEventListener('resize',()=>{if(box.open&&box.classList.contains('cropped'))cropView(true)});
 window.addEventListener('keydown',e=>{

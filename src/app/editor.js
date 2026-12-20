@@ -30,7 +30,7 @@ function historyMove(from,to){
 $('#undo').onclick=()=>historyMove('past','future');
 $('#redo').onclick=()=>historyMove('future','past');
 $('#save').onclick=()=>{bookmark(active.state,active.crop);updateUndo()};
-$('#reset').onclick=()=>{active.crop={x:.5,y:.5};placeMark();commit(s=>Object.assign(s,defaultState(byId[s.id]),lookOf(s)));rememberSoon()};
+$('#reset').onclick=()=>{active.crop={x:.5,y:.5};placeMark();commit(s=>Object.assign(s,defaultState(byId[s.id]),lookOf(s)));remember()};
 $('#newSeed').onclick=()=>commit(s=>s.seed=newSeed(s.seed));
 $('#seed').onchange=e=>{
   const raw=e.target.value.trim();

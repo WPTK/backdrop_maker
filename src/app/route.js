@@ -47,7 +47,7 @@ function route(){
   paletteOpen(false);merging=null;
   ++version;++pageVersion;clearTimeout(delayTimer);clearTimeout(paintTimer);
   showingSaved=where==='saved';
-  if(where==='design'&&linkText&&Object.hasOwn(drafts,param)&&!linked.has(location.hash)&&!history.state?.own){
+  if(where==='design'&&linkText&&Object.hasOwn(drafts,param)&&!linked.has(location.hash)&&(!history.state?.own||untouched(drafts[param]))){
     linked.add(location.hash);
     const got=fromLink(byId[param],linkText);
     if(got){drafts[param]=newSession(got.state,got.crop);beforeShuffle=null}
