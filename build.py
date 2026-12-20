@@ -130,8 +130,31 @@ def expand(path, stack=()):
     return ''.join(out)
 
 
+def check_palettes():
+    """The palettes in engine/catalogue.js: one name, one colour set, one menu group each."""
+    path = os.path.join(HERE, 'src', 'engine', 'catalogue.js')
+    if not os.path.isfile(path):
+        return
+    src = read(path)
+    found = re.findall(r"^  '((?:[^'\\]|\\.)*)':'((?:[0-9a-f]{6} ){4}[0-9a-f]{6})',?$", src, re.M)
+    names = [n.replace("\\'", "'") for n, _ in found]
+    for what, keys in (('name', names), ('colours', [c for _, c in found])):
+        dup = sorted({k for k in keys if keys.count(k) > 1})
+        if dup:
+            raise BuildError(f'{rel(path)}: palette {what} used twice: {dup[0]!r}')
+    m = re.search(r'const paletteGroups=\[(.*?)\n\];', src, re.S)
+    listed = [n.replace("\\'", "'") for n in re.findall(r"'((?:[^'\\]|\\.)*)'", re.sub(r"^  \['(?:[^'\\]|\\.)*',", '[', m.group(1), flags=re.M))] if m else []
+    for n in listed:
+        if n not in names:
+            raise BuildError(f'{rel(path)}: paletteGroups lists {n!r}, which is not a palette')
+    for n in names:
+        if listed.count(n) != 1:
+            raise BuildError(f'{rel(path)}: palette {n!r} is in {listed.count(n)} paletteGroups groups, not one')
+
+
 def assemble():
     """The page as built, without its notice line."""
+    check_palettes()
     return expand(PAGE)
 
 
