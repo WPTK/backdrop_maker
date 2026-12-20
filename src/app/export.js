@@ -185,12 +185,13 @@ $('#export').onclick=async()=>{
         bitmap=await (snapshot.id==='allcolors'?liveRender:pngRender)(snapshot,drawn);source=bitmap;   // the preview's worker holds All The Colors' grid
       }
     }
-    let target=cropTo(source,w,h);
-    // A picture that needs no crop gets a canvas of its own; a cropped one goes straight from the bitmap into the target.
-    if(bitmap){
-      if(target===bitmap){target=canvasOf(drawn);put(target,bitmap)}else bitmap.close?.();
-      bitmap=null;
-    }
+    let target;
+    // A picture that needs no crop gets a canvas of its own (put() closes the bitmap); a cropped one goes straight
+    // from the bitmap into the target. Either way the bitmap is closed, also when the crop fails.
+    try{
+      target=cropTo(source,w,h);
+      if(bitmap&&target===bitmap){target=canvasOf(drawn);put(target,bitmap);bitmap=null}
+    }finally{bitmap?.close?.()}
     const mine=target!==preview;
     let blob;
     try{blob=await new Promise((resolve,reject)=>target.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed')),'image/png'))}
