@@ -189,6 +189,7 @@ async function downloadAll(files){for(const [i,f] of files.entries()){if(i)await
 // A phone keeps a picture from a long press on it (Save to Photos); a download there lands in Files.
 function deliver(files,message){
   if(!coarse.matches){downloadAll(files);say(message);return}
+  for(const u of sheetUrls)URL.revokeObjectURL(u);
   sheetFiles=files;sheetUrls=files.map(f=>URL.createObjectURL(f.blob));
   $('#sheetPics').replaceChildren(...files.map((f,i)=>{const fig=document.createElement('figure');fig.innerHTML='<img alt=""><figcaption></figcaption>';fig.firstChild.src=sheetUrls[i];fig.lastChild.textContent=sizeName(f.w,f.h);return fig}));
   $('#sheetHint').textContent=files.length>1?'Touch and hold a picture, then Save to Photos':'Touch and hold the picture, then Save to Photos';
@@ -196,7 +197,7 @@ function deliver(files,message){
   const shared=files.map(f=>new File([f.blob],f.name,{type:'image/png'})),share=$('#sheetShare');
   share.hidden=!navigator.canShare?.({files:shared});
   share.onclick=()=>navigator.share({files:shared}).catch(e=>{if(e.name!=='AbortError')$('#sheetNote').textContent='Sharing failed. Use Download instead.'});
-  sheet.showModal();
+  if(!sheet.open)sheet.showModal();
 }
 $('#sheetDownload').onclick=()=>downloadAll(sheetFiles);
 $('#sheetClose').onclick=()=>sheet.close();

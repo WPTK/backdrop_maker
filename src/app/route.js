@@ -4,12 +4,12 @@
 // Whatever in them makes no sense keeps the design's default; a setting is held to its range and its step.
 // Each link becomes that design's draft once per page load: coming Back to the same address later keeps what
 // was changed since. Seeds go up to 4294967295, as the kit's do.
-const linked=new Set();
+// The first route after a load applies whatever address is there, the editor's own included: it is exactly what was on screen, look and all.
+const linked=new Set();let firstRoute=true;
 function fromLink(d,text){
   let o;try{o=JSON.parse(decodeURIComponent(text))}catch{return null}
   if(!o||typeof o!=='object'||Array.isArray(o))return null;
   const st={...defaultState(d),...galleryOptions},v=o.values&&typeof o.values==='object'?o.values:{};
-  const whole=(x,lo,hi)=>typeof x==='number'&&Number.isFinite(x)?Math.min(hi,Math.max(lo,Math.round(x))):null;
   if(Number.isInteger(o.seed)&&o.seed>=0&&o.seed<=4294967295)st.seed=o.seed;
   if(Array.isArray(o.colors)&&o.colors.length===5&&o.colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)))st.colors=o.colors.map(c=>c.toLowerCase());
   for(const c of d.controls){
@@ -33,7 +33,7 @@ const linkOf=(st,crop)=>{const {seed,colors,values,brightness,intensity,grain,su
 function linkHash(){
   if(!active||showingSaved||drafts[active.state.id]!==active)return;
   const h='#design/'+active.state.id+(untouched(active,{})?'':'/'+linkOf(active.state,active.crop));
-  if(h!==location.hash)try{history.replaceState({own:true},'',h)}catch{}
+  if(h!==location.hash){linked.add(h);try{history.replaceState({own:true},'',h)}catch{}}
 }
 // Hash navigation works from file://, including ordinary browser Back and Forward.
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -47,7 +47,8 @@ function route(){
   paletteOpen(false);merging=null;
   ++version;++pageVersion;clearTimeout(delayTimer);clearTimeout(paintTimer);
   showingSaved=where==='saved';
-  if(where==='design'&&linkText&&Object.hasOwn(drafts,param)&&!linked.has(location.hash)&&(!history.state?.own||untouched(drafts[param]))){
+  const first=firstRoute;firstRoute=false;
+  if(where==='design'&&linkText&&Object.hasOwn(drafts,param)&&(first||!linked.has(location.hash)&&!history.state?.own)){
     linked.add(location.hash);
     const got=fromLink(byId[param],linkText);
     if(got){drafts[param]=newSession(got.state,got.crop);beforeShuffle=null}

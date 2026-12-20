@@ -16,9 +16,12 @@ function withNewSettings(s){
   if(d&&v&&typeof v==='object')for(const c of d.controls)if(!Object.hasOwn(v,c.id))v[c.id]=c.init;
   return s;
 }
+const whole=(x,lo,hi)=>typeof x==='number'&&Number.isFinite(x)?Math.min(hi,Math.max(lo,Math.round(x))):null;
 const cropOf=c=>{const f=v=>Number.isFinite(v)?Math.min(1,Math.max(0,v)):.5;return {x:f(c?.x),y:f(c?.y)}};
 // Fields added since a record was written take their defaults.
-const tidy=s=>{const {state}=s;if(!Number.isFinite(state.intensity))state.intensity=100;state.subdued=state.subdued===true;state.darkText=state.darkText===true;s.crop=cropOf(s.crop);return s};
+const tidy=s=>{const {state}=s;if(!Number.isFinite(state.intensity))state.intensity=100;
+  state.seed=whole(state.seed,0,4294967295);state.brightness=whole(state.brightness,5,140);state.grain=whole(state.grain,0,100);state.intensity=whole(state.intensity,0,100);
+  state.subdued=state.subdued===true;state.darkText=state.darkText===true;s.crop=cropOf(s.crop);return s};
 let saved=load('saved',[]);saved=Array.isArray(saved)?saved.map(withNewSettings).filter(validSaved).map(tidy):[];
 const savedIndex=state=>saved.findIndex(x=>imageKey(state)===imageKey(x.state));
 function updateCount(){
