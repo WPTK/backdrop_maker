@@ -29,8 +29,8 @@ const load=(name,def)=>{try{const a=JSON.parse(localStorage.getItem('backdrop.1.
 const store=(name,v)=>{try{localStorage.setItem('backdrop.1.'+name,JSON.stringify(v));return true}catch{return false}};
 let toastTimer;
 function say(message){
-  const el=$('#message');clearTimeout(toastTimer);el.hidden=false;el.textContent=message;
-  toastTimer=setTimeout(()=>{el.hidden=true},2900);
+  const el=$('#message');clearTimeout(toastTimer);el.classList.add('show');el.textContent=message;
+  toastTimer=setTimeout(()=>{el.classList.remove('show');el.textContent=''},2900);
 }
 function theme(light){
   document.documentElement.classList.toggle('light',light);
