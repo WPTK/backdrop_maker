@@ -178,8 +178,82 @@ function paint(canvas,state){
   // @include draw/twinkle.js
   // @include draw/library.js
   // @include draw/allcolors.js
+  // @include draw/magnet.js
+  // @include draw/caustics.js
+  // @include draw/flowribbons.js
+  // @include draw/lanterns.js
+  // @include draw/midcentury.js
+  // @include draw/woodgrain.js
+  // @include draw/agate.js
+  // @include draw/asanoha.js
+  // @include draw/birch.js
+  // @include draw/bridgefog.js
+  // @include draw/burningship.js
+  // @include draw/chladni.js
+  // @include draw/clifford.js
+  // @include draw/cracks.js
+  // @include draw/deepfield.js
+  // @include draw/domaincolor.js
+  // @include draw/ford.js
+  // @include draw/frost.js
+  // @include draw/harmonics.js
+  // @include draw/hyperbolic.js
+  // @include draw/kelp.js
+  // @include draw/knotwork.js
+  // @include draw/kumiko.js
+  // @include draw/lewitt.js
+  // @include draw/lorenz.js
+  // @include draw/maurer.js
+  // @include draw/meteors.js
+  // @include draw/miura.js
+  // @include draw/molnar.js
+  // @include draw/mudcloth.js
+  // @include draw/newton.js
+  // @include draw/octagonal.js
+  // @include draw/pebbles.js
+  // @include draw/pendulum.js
+  // @include draw/quasicrystal.js
+  // @include draw/rainwindow.js
+  // @include draw/regatta.js
+  // @include draw/ringworld.js
+  // @include draw/ripples.js
+  // @include draw/riso.js
+  // @include draw/rivers.js
+  // @include draw/saguaro.js
+  // @include draw/sashiko.js
+  // @include draw/schotter.js
+  // @include draw/seigaiha.js
+  // @include draw/shippo.js
+  // @include draw/stainedglass.js
+  // @include draw/stalks.js
+  // @include draw/standardmap.js
+  // @include draw/supershape.js
+  // @include draw/tidepool.js
+  // @include draw/turing.js
+  // @include draw/volcano.js
+  // @include draw/wallgroup.js
+  // @include draw/wheat.js
+  // @include draw/snowvillage.js
+  // @include draw/hilbert.js
+  // @include draw/bifurcation.js
+  // @include draw/collatz.js
+  // @include draw/curlsmoke.js
+  // @include draw/gosper.js
+  // @include draw/growth.js
+  // @include draw/harmonograph.js
+  // @include draw/kente.js
+  // @include draw/lyapunov.js
+  // @include draw/nouveau.js
+  // @include draw/riley.js
+  // @include draw/sandpile.js
+  // @include draw/sierpinski.js
+  // @include draw/torusknot.js
+  // @include draw/mondrian.js
+  // @include draw/physarum.js
+  // @include draw/sunflower.js
+  // @include draw/tenprint.js
 
-  ({harbor,forest,synth,coast,balloons,storm,eclipse,galaxy,trails,phases,garden,fern,jelly,koi,snow,rings,truchet,deco,plaid,chips,circuits,weave,cubes,honey,warp,rosette,kaleido,marble,bokeh,wind,wave,lava,ridges,silk,facets,aurora,contours,chart,dunes,dots,orbits,bloom,mosaic,lunar,paper,glass,bauhaus,solid,buddha,mandel,julia,flame,apollo,dragon,canopy,blackhole,comet,moonscape,canyon,terraces,icebergs,lighthouse,lavender,coral,peacock,nautilus,dandelion,bamboo,azulejo,girih,parquet,quilt,shibori,penrose,moire,strings,prism,smoke,watercolor,lights,brush,maze,sconces,twinkle,library,allcolors})[id]();
+  ({harbor,forest,synth,coast,balloons,storm,eclipse,galaxy,trails,phases,garden,fern,jelly,koi,snow,rings,truchet,deco,plaid,chips,circuits,weave,cubes,honey,warp,rosette,kaleido,marble,bokeh,wind,wave,lava,ridges,silk,facets,aurora,contours,chart,dunes,dots,orbits,bloom,mosaic,lunar,paper,glass,bauhaus,solid,buddha,mandel,julia,flame,apollo,dragon,canopy,blackhole,comet,moonscape,canyon,terraces,icebergs,lighthouse,lavender,coral,peacock,nautilus,dandelion,bamboo,azulejo,girih,parquet,quilt,shibori,penrose,moire,strings,prism,smoke,watercolor,lights,brush,maze,sconces,twinkle,library,allcolors,magnet,caustics,flowribbons,lanterns,midcentury,woodgrain,agate,asanoha,birch,bridgefog,burningship,chladni,clifford,cracks,deepfield,domaincolor,ford,frost,harmonics,hyperbolic,kelp,knotwork,kumiko,lewitt,lorenz,maurer,meteors,miura,molnar,mudcloth,newton,octagonal,pebbles,pendulum,quasicrystal,rainwindow,regatta,ringworld,ripples,riso,rivers,saguaro,sashiko,schotter,seigaiha,shippo,stainedglass,stalks,standardmap,supershape,tidepool,turing,volcano,wallgroup,wheat,snowvillage,hilbert,bifurcation,collatz,curlsmoke,gosper,growth,harmonograph,kente,lyapunov,nouveau,riley,sandpile,sierpinski,torusknot,mondrian,physarum,sunflower,tenprint})[id]();
   C.restore();
   const strength=state.grain*.48*min(1,s**.43),bright=state.brightness/100;
   const amount=(state.intensity??100)*.01,base=rgb(p[0]).map(c=>c*(1-amount));
