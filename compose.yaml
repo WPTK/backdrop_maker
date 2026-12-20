@@ -1,0 +1,17 @@
+name: backdrop-maker
+services:
+  backdrop-maker:
+    build: .
+    image: backdrop-maker:latest
+    container_name: backdrop-maker
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/data:uid=65532,gid=65532", "/config:uid=65532,gid=65532"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "8092:8080"
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
