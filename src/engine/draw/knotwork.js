@@ -39,7 +39,7 @@
     const loops=best.loops;
     const pos=n=>[ox+n.x*half,oy+n.y*half];
     const palCols=[shade(.5),shade(.66),shade(.82),shade(.58),shade(.74)];
-    const colOf=i=>v.colour?palCols[i%palCols.length]:shade(.66);
+    const colOf=i=>v.color?palCols[i%palCols.length]:shade(.66);
     const curve=L=>{
       const n=L.length,Q=L.map(pos);
       C.beginPath();

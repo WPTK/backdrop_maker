@@ -14,7 +14,7 @@
     };
     split(0,0,W,H,0);
     // colour: weights 3:2:1 on three palette tones, never more than one big block
-    const amount=v.colour/100,fills=leaves.map(()=>cream),area=l=>l[2]*l[3];
+    const amount=v.color/100,fills=leaves.map(()=>cream),area=l=>l[2]*l[3];
     const order=leaves.map((l,i)=>i).sort((a,b)=>area(leaves[b])-area(leaves[a]));
     let big=0;
     const tones=[p[1],p[2],p[3]];

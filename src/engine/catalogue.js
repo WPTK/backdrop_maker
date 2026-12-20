@@ -561,12 +561,12 @@ const addedDesigns=[
     toggle('hollow','Crystal hollow'),toggle('crack','Fracture')]),
   design('asanoha','Asanoha','Pattern','Indigo',530811,5,[
     range('size','Cell size',104,56,200,'',4),range('line','Line weight',1.4,.5,3,'',.1),
-    range('cloth','Cloth texture',50,0,100,'%'),range('shift','Colour shift',40,0,100,'%'),
+    range('cloth','Cloth texture',50,0,100,'%'),range('shift','Color shift',40,0,100,'%'),
     toggle('fill','Shaded facets')]),
   design('birch','Birch Grove','Landscape','Solstice',317204,6,[
     range('trunks','Trunk density',100,40,200,'%',5),range('leaves','Leaves',100,0,150,'%',5),
     range('mist','Mist',55,0,100,'%',5),range('beams','Sunbeams',3,0,8),
-    choice('season','Leaf colour',0,['Autumn','Bright','Cool'])]),
+    choice('season','Leaf color',0,['Autumn','Bright','Cool'])]),
   design('bridgefog','Bridge in Fog','Landscape','Alpenglow',30517,6,[
     range('fog','Fog density',50,0,75,'%'),choice('time','Time of day',0,['Dusk','Dawn']),
     range('pos','Bridge position',50,0,100,'%'),range('sun','Sun height',50,0,100,'%'),
@@ -595,7 +595,7 @@ const addedDesigns=[
     toggle('lines','Fine contour lines')]),
   design('ford','Ford Circles','Geometric','Moonlight',3301,8,[
     range('zoom','Window width',45,15,300,'%'),
-    choice('focus','Centred on',0,['Seeded fraction','One half','One third','Golden ratio']),
+    choice('focus','Centerd on',0,['Seeded fraction','One half','One third','Golden ratio']),
     toggle('mirror','Reflection'),toggle('arcs','Farey arcs')]),
   design('frost','Hoarfrost','Fractal','Glacier',50517,7,[
     range('growth','Growth',21000,6000,34000,'',1000),
@@ -603,7 +603,7 @@ const addedDesigns=[
     range('thick','Branch thickness',65,20,105,'%',5),range('glow','Glow',100,0,200,'%',10)]),
   design('harmonics','Spherical Harmonics','Abstract','Opal',318842,4,[
     range('order','Harmonic order',5,2,9),range('terms','Terms mixed',3,1,3),
-    range('bands','Colour bands',3,1,6),range('tilt','Tilt',40,0,85,'°'),
+    range('bands','Color bands',3,1,6),range('tilt','Tilt',40,0,85,'°'),
     range('glow','Halo glow',60,0,100,'%')]),
   design('hyperbolic','Poincare Lace','Geometric','Stardust',4217,4,[
     choice('tiling','Tiling',0,['By seed','7 around 3','5 around 4','4 around 5','3 around 7','8 around 3','6 around 4']),
@@ -615,7 +615,7 @@ const addedDesigns=[
     toggle('fish','Fish school')]),
   design('knotwork','Celtic Knotwork','Pattern','Copper',613042,5,[
     range('size','Grid size',150,100,220,'',10),range('walls','Wall density',22,5,40,'%'),
-    range('width','Ribbon width',22,16,30),toggle('colour','Colour each strand')]),
+    range('width','Ribbon width',22,16,30),toggle('color','Color each strand')]),
   design('kumiko','Kumiko Screen','Pattern','Terracotta',318274,6,[
     choice('lattice','Lattice',0,['Hemp leaf','Square cross','Hexagon star']),
     range('size','Cell size',190,110,280,'',10),range('glow','Paper glow',60,0,100,'%'),
@@ -630,7 +630,7 @@ const addedDesigns=[
     range('layers','Layers',4,1,5),range('petals','Petal count',3,3,9),
     range('opacity','Thread opacity',100,30,200,'%',5),range('spread','Bloom size',100,50,140,'%',5)]),
   design('meteors','Meteor Shower','Space','Stardust',8206,6,[
-    range('count','Meteors',34,12,70),choice('radiant','Radiant',1,['Left','Centre','Right']),
+    range('count','Meteors',34,12,70),choice('radiant','Radiant',1,['Left','Center','Right']),
     range('length','Trail length',100,50,200,'%',5),toggle('milky','Milky Way'),toggle('cabin','Cabin light')]),
   design('miura','Miura Fold','Geometric','Glacier',902163,5,[
     range('cell','Cell size',140,56,200,'',4),range('fold','Fold angle',38,12,62,'°'),
@@ -644,13 +644,13 @@ const addedDesigns=[
     choice('mix','Symbol mix',0,['All symbols','Zigzags and ladders','Dots and crosses','Diamonds and triangles']),
     range('wear','Worn paint',30,0,100,'%'),range('wobble','Hand wobble',50,0,150,'%')]),
   design('newton','Newton Glass','Fractal','Alpenglow',417203,6,[
-    range('degree','Colour basins',4,3,6),range('zoom','Zoom',100,50,300,'%',5),
+    range('degree','Color basins',4,3,6),range('zoom','Zoom',100,50,300,'%',5),
     range('seam','Seam darkness',75,0,100,'%'),range('rings','Glass rings',50,0,100,'%'),
     range('twist','Twist',0,0,100,'%')]),
   design('octagonal','Star Tiling','Geometric','Alpenglow',8801,3,[
     choice('order','Symmetry',0,['Eightfold','Twelvefold','Fourteenfold']),
     range('size','Tile size',66,36,140,'',2),toggle('bevel','Bevelled tiles'),
-    choice('colour','Colour by',0,['Tile shape','Direction']),range('seam','Seam width',1.2,0,4,'',.2)]),
+    choice('color','Color by',0,['Tile shape','Direction']),range('seam','Seam width',1.2,0,4,'',.2)]),
   design('pebbles','River Stones','Pattern','Alpenglow',10110,6,[
     range('size','Largest stone',90,30,150,'',5),range('small','Smallest stone',6,3,16),
     range('gap','Gap',3,1,10),
@@ -691,18 +691,18 @@ const addedDesigns=[
     range('stitch','Stitch size',100,60,170,'%'),range('wear','Fabric wear',55,0,100,'%')]),
   design('schotter','Gravel Grid','Pattern','Alpenglow',271828,5,[
     range('cell','Square size',112,60,220,'',4),range('disorder','Disorder',100,30,170,'%',5),
-    choice('direction','Disorder grows',0,['Downward','Upward','Out from centre','Into centre']),
+    choice('direction','Disorder grows',0,['Downward','Upward','Out from center','Into center']),
     choice('style','Squares',1,['Outlined','Solid','Mixed']),range('weight','Line weight',2.8,1,6,'',.2)]),
   design('seigaiha','Seigaiha','Pattern','Indigo',417305,6,[
     range('size','Wave size',92,50,160),range('rings','Rings per wave',4,2,7),
-    range('gold','Gold accent rings',7,0,30,'%'),toggle('wash','Colour wash')]),
+    range('gold','Gold accent rings',7,0,30,'%'),toggle('wash','Color wash')]),
   design('shippo','Seven Treasures','Pattern','Alpenglow',3318,4,[
     range('size','Circle size',150,70,280),choice('fill','Fill',0,['Enamel','Petals','Outline only']),
-    range('spread','Colour spread',55,0,100,'%'),range('line','Line width',2.4,.8,6,'',.2),
+    range('spread','Color spread',55,0,100,'%'),range('line','Line width',2.4,.8,6,'',.2),
     toggle('studs','Studs at the crossings')]),
   design('stainedglass','Stained Glass','Pattern','Ember',4417,4,[
     range('size','Pane size',150,80,300,'',5),range('lead','Lead thickness',5,1,14,'',.5),
-    range('glow','Backlight',70,0,100,'%'),range('range','Colour range',55,0,100,'%'),
+    range('glow','Backlight',70,0,100,'%'),range('range','Color range',55,0,100,'%'),
     toggle('bubbles','Glass bubbles')]),
   design('stalks','Pickover Stalks','Fractal','Glacier',284617,4,[
     choice('trap','Trap shape',2,['Cross stalks','Circle rings','Both']),
@@ -712,7 +712,7 @@ const addedDesigns=[
   design('standardmap','Chaos Sea','Fractal','Stardust',58303,5,[
     range('kick','Kick strength',125,60,170,'%',5),range('orbits','Orbit count',1500,900,2400,'',100),
     range('zoom','Island size',100,70,150,'%',5),range('mist','Chaotic mist',35,0,100,'%'),
-    choice('color','Colour by',0,['Orbit','Momentum'])]),
+    choice('color','Color by',0,['Orbit','Momentum'])]),
   design('supershape','Supershell','Geometric','Alpenglow',9215,4,[
     range('lobes','Lobes',6,3,12),range('layers','Layers',40,12,70),range('twist','Twist',45,-120,120,'°'),
     range('drift','Drift',100,0,200,'%'),range('fill','Glow fill',100,0,300,'%')]),
@@ -729,7 +729,7 @@ const addedDesigns=[
     range('wind','Wind',35,-100,100,'%',5),toggle('stars','Show stars')]),
   design('wallgroup','Damask','Pattern','Brass',2000,10,[
     choice('group','Symmetry',1,['Square','Hexagonal','Triangular','Brick']),
-    range('cell','Tile size',380,200,520,'',10),range('bands','Colour bands',4,3,7),
+    range('cell','Tile size',380,200,520,'',10),range('bands','Color bands',4,3,7),
     range('detail','Motif detail',40,10,100,'%',5),range('line','Line weight',40,5,100,'%',5),
     range('angle','Rotation',0,-90,90,'°',5)]),
   design('wheat','Wheat Field','Landscape','Terracotta',2209,6,[
@@ -741,11 +741,11 @@ const addedDesigns=[
     toggle('lamp','Lamp and fence')]),
   design('hilbert','Hilbert Ribbon','Fractal','Ember',774316,5,[
     range('order','Fold order',3,2,5),choice('curve','Curve',0,['Hilbert','Moore','Peano']),
-    range('width','Ribbon width',72,30,90,'%'),range('bands','Colour cycles',1,.5,3,'',.5),
+    range('width','Ribbon width',72,30,90,'%'),range('bands','Color cycles',1,.5,3,'',.5),
     range('shading','Tube shading',65,0,100,'%')]),
   design('bifurcation','Forking Fan','Fractal','Alpenglow',4417,6,[
     choice('map','Map',0,['Logistic','Gauss','Ricker']),range('zoom','Zoom into chaos',60,0,100,'%'),
-    choice('flip','Orientation',0,['Across','Down']),toggle('mirror','Mirror about the centre',false),
+    choice('flip','Orientation',0,['Across','Down']),toggle('mirror','Mirror about the center',false),
     range('glow','Glow',50,0,100,'%')]),
   design('collatz','Collatz Kelp','Nature','Glacier',772405,6,[
     range('bundles','Bundles',6,3,12),range('strands','Strands per bundle',2600,600,8000,'',100),
@@ -767,7 +767,7 @@ const addedDesigns=[
   design('kente','Kente Strips','Pattern','Solstice',3306,5,[
     range('width','Strip width',160,100,240,'',10),
     choice('motifs','Motif mix',0,['Mixed','Stripes and checks','Zigzags','Mostly gold']),
-    range('contrast','Colour strength',44,30,100,'%'),toggle('thread','Thread texture')]),
+    range('contrast','Color strength',44,30,100,'%'),toggle('thread','Thread texture')]),
   design('lyapunov','Lyapunov Lace','Fractal','Alpenglow',640129,6,[
     choice('seq','Sequence',0,['Seeded','AB','AABAB','ABBAB','BBAAB','BBBBBBAAAAAA','ABABB']),
     range('zoom','Zoom',100,100,220,'%',5),range('relief','Relief lighting',100,0,200,'%',5),
@@ -778,7 +778,7 @@ const addedDesigns=[
   design('riley','Riley Current','Pattern','Graphite',5531,4,[
     range('period','Stripe period',28,14,60),range('wave','Wave height',95,10,200,'',5),
     range('bulge','Bulge',70,0,150,'',5),range('contrast','Stripe contrast',75,30,140,'%',5),
-    toggle('gradient','Shifting colour rows')]),
+    toggle('gradient','Shifting color rows')]),
   design('sandpile','Sandpile Mandala','Fractal','Stardust',7100,6,[
     range('grains','Grains (thousands)',100,30,130,'',5),range('size','Medallion size',100,60,115,'%',5),
     range('soft','Edge softness',70,0,100,'%',5),range('rot','Rotation',0,0,45,'°'),
@@ -792,7 +792,7 @@ const addedDesigns=[
     range('turn','Rotation',0,-90,90,'°'),range('size','Size',100,70,120,'%'),
     toggle('shadow','Ground shadow')]),
   design('mondrian','De Stijl','Geometric','Alpenglow',613502,5,[
-    range('depth','Subdivision depth',4,2,6),range('colour','Colour blocks',60,0,100,'%'),
+    range('depth','Subdivision depth',4,2,6),range('color','Color blocks',60,0,100,'%'),
     range('line','Line thickness',16,6,36),range('texture','Paint texture',55,0,100,'%'),
     toggle('frame','Frame',false)]),
   design('physarum','Slime Trails','Nature','Ember',2291,4,[
@@ -801,9 +801,9 @@ const addedDesigns=[
   design('sunflower','Golden Angle','Nature','Alpenglow',3141,3,[
     range('seeds','Bead count',3000,900,6000,'',100),range('bead','Bead size',100,70,125,'%'),
     range('arms','Spiral arms',55,0,100,'%',5),range('twist','Swirl (angle drift)',0,-6,6,'',.5),
-    range('offset','Off-centre',70,0,100,'%',5)]),
+    range('offset','Off-center',70,0,100,'%',5)]),
   design('tenprint','Slash Maze','Pattern','Stardust',1971,3,[
     range('cell','Cell size',52,28,120,'',2),range('weight','Stroke weight',30,8,55,'%'),
-    range('patch','Patchiness',55,0,100,'%'),range('tone','Colour range',50,0,100,'%'),
+    range('patch','Patchiness',55,0,100,'%'),range('tone','Color range',50,0,100,'%'),
     range('gaps','Gaps',6,0,40,'%')])
 ];

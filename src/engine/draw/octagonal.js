@@ -1,6 +1,6 @@
   function octagonal(){
     // de Bruijn's multigrid: n families of parallel lines give a quasi-periodic tiling of rhombi (n = 4 is the eightfold, Ammann-Beenker kind).
-    const n=[4,6,7][v.order],sc=v.size,bevel=v.bevel,byDir=v.colour===1,seam=v.seam;
+    const n=[4,6,7][v.order],sc=v.size,bevel=v.bevel,byDir=v.color===1,seam=v.seam;
     const rot=R()*T,ox=W/2+pick(-260,260),oy=H/2+pick(-110,110);
     const g=Array.from({length:n},()=>(R()-.5)*.1);
     const e=Array.from({length:n},(_,k)=>[cos(P*k/n),sin(P*k/n)]);

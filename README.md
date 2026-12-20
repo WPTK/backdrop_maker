@@ -1,14 +1,14 @@
 # Backdrop wallpaper studio
 
-Backdrop is a wallpaper studio in one web page. It has 86 designs and 175 palettes. The page draws
+Backdrop is a wallpaper studio in one web page. It has 160 designs and 175 palettes. The page draws
 each wallpaper on your device with mathematics. It uses no photographs and no network connection.
 
 Select a design. Change its palette, its settings and its seed. Then export a PNG file at the size
 of your screen.
 
 This repository is a fork of [seligman/backdrop_maker](https://github.com/seligman/backdrop_maker).
-The author of that repository made the studio, the drawing engine and all 86 designs. The changes
-in this fork are in the list below.
+The author of that repository made the studio, the drawing engine and the first 86 designs. The
+changes in this fork are in the list below.
 
 ## Screenshots
 
@@ -28,6 +28,12 @@ export, the picture appears in a sheet.
 | ![The editor on a phone, with the crop frame on the preview](docs/phone-editor.jpg) | ![The export sheet with the finished picture](docs/phone-export.jpg) |
 
 ## Differences from the original
+
+### Designs
+
+- There are 160 designs. The original has 86.
+- The 74 added designs are scenes, traditional patterns, natural patterns, fractals, geometry and mathematical pictures.
+- The New filter in the gallery shows the 74 added designs.
 
 ### Export
 
