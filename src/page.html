@@ -119,6 +119,7 @@
         </div>
         <div class="toolstrip">
           <button class="action" id="randomize" title="Randomize the design, palette, and seed (R)"><i data-icon="dice"></i><span>Randomize</span></button>
+          <div class="keep row"><button id="keepPalette" aria-pressed="false" title="Randomize keeps the colours">Keep palette</button><button id="keepSettings" aria-pressed="false" title="Randomize keeps the settings">Keep settings</button></div>
           <div id="seedBlock" class="seed">
             <label for="seed">Seed</label>
             <input type="text" id="seed" autocomplete="off" inputmode="numeric" maxlength="10" aria-label="Design seed" title="Enter a seed, then press Enter">
@@ -173,8 +174,10 @@
         <div class="palette-area">
           <div class="palette-heading">
             <span>Palette</span>
+            <button class="quiet" id="savePalette" type="button" hidden>Save palette</button>
             <button id="paletteButton" aria-expanded="false" aria-controls="paletteMenu"><span></span><i data-icon="chevron"></i></button>
           </div>
+          <form id="paletteForm" class="palette-form" hidden><input type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Name this palette"><button class="action" type="submit">Save</button><button class="icon-button" type="button" title="Cancel"><i data-icon="close"></i></button></form>
           <div id="paletteMenu" hidden></div>
           <div id="swatches"></div>
         </div>

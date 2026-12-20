@@ -131,8 +131,12 @@ option{background:var(--panel);color:var(--text)}
 .processing{display:inline-flex;align-items:center;gap:8px;background:#12141cce;border-radius:7px;color:white;font-size:.875rem;position:absolute;bottom:17px;right:17px;padding:6px 11px}
 .spinner{display:inline-block;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;width:15px;height:15px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.toolstrip{gap:12px;margin-top:19px}
+.toolstrip{gap:12px;margin-top:19px;flex-wrap:wrap;row-gap:10px}
 #randomize{padding:0 16px}
+.keep{gap:6px}
+.keep button{height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--edge);font-size:.875rem;color:var(--muted);white-space:nowrap}
+.keep button:hover{color:var(--text);background-color:var(--hover)}
+.keep button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background-color:var(--button)}
 .seed{font-size:.90625rem;gap:9px;padding-left:14px;background:var(--inset);font-weight:400;flex-shrink:0}
 .seed label{color:var(--muted)}
 .seed input{border:0;background:none;padding:0;width:6.4em;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em}
@@ -166,6 +170,18 @@ option{background:var(--panel);color:var(--text)}
 #paletteMenu button:hover,#paletteMenu button:focus,#paletteMenu button[aria-pressed=true]{background:var(--hover)}
 #paletteMenu button[aria-pressed=true]{color:var(--accent)}
 #paletteMenu .palette-dots b{width:19px;height:19px}
+#savePalette{height:29px;margin:0 8px 0 auto;padding:0 6px}
+#savePalette:hover{color:var(--accent)}
+.palette-form{display:flex;gap:6px;margin-top:8px}
+.palette-form input{flex:1;height:40px;padding:0 11px;border:1px solid var(--edge);border-radius:10px;background:var(--inset);font-size:1rem}
+.palette-form input:focus{border-color:var(--accent)}
+.palette-form .action{height:40px;padding:0 14px}
+.mine{display:flex;gap:2px}
+.mine:last-of-type{border-bottom:1px solid var(--edge);padding-bottom:4px;margin-bottom:4px}
+#paletteMenu .mine [data-palette]{flex:1;min-width:0}
+.mine [data-palette] span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#paletteMenu .drop{width:39px;flex:none;padding:0;color:var(--muted)}
+#paletteMenu .drop .ico{width:16px;height:16px}
 #swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .swatch{position:relative;border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff24;height:36px;cursor:pointer}
 .light .swatch{box-shadow:inset 0 0 0 1px #0002}
@@ -235,6 +251,7 @@ body:has(dialog[open]){overflow:hidden}
   .undo-row .separator{margin:0 4px}
 }
 @media(max-width:980px){
+  .keep button{padding:0 10px}
   :root{--gutter:4vw}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cards.compact{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -254,6 +271,7 @@ body:has(dialog[open]){overflow:hidden}
   .filter{padding:0 14px}
 }
 @media(max-width:860px){
+  #paletteMenu{z-index:7}
   .work{grid-template-columns:1fr;gap:14px}
   #visual{top:0;z-index:6;background:var(--bg);padding:12px 0 13px}
   #editPage .edit-head{margin-bottom:8px;flex-wrap:wrap}
@@ -312,6 +330,7 @@ body:has(dialog[open]){overflow:hidden}
   .title-row h1{font-size:1.8rem}
 }
 @media(max-width:570px){
+  .keep{gap:6px}.keep button{height:39px;padding:0 9px}
   #setButton{width:40px}
   .brand{font-size:1.3125rem;gap:6px}
   .mark{width:29px;height:29px}
@@ -362,6 +381,7 @@ body:has(dialog[open]){overflow:hidden}
   #message{bottom:20px;font-size:.875rem}
 }
 @media(max-width:390px){
+  .keep{gap:5px}.keep button{padding:0 7px;font-size:.8125rem}
   .brand{font-size:1.1875rem}
   .mark{width:26px;height:26px}
   .gallery-head h1{font-size:1.6875rem}

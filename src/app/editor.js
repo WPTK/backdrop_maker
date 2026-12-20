@@ -1,5 +1,9 @@
 // Options and history. A continuous slider or color edit occupies one undo step.
 let merging=null,settings=[],paletteName='';
+const builtIn=n=>(n=n.toLowerCase())==='custom'||Object.keys(palettes).some(x=>x.toLowerCase()===n);
+const locks=(o=>({palette:o?.palette===true,settings:o?.settings===true}))(load('locks',{}));
+let myPalettes=load('palettes',[]);
+myPalettes=(Array.isArray(myPalettes)?myPalettes:[]).filter(p=>p&&typeof p.name==='string'&&p.name.trim()&&p.name.trim().length<=24&&Array.isArray(p.colors)&&p.colors.length===5&&p.colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))).map(p=>({name:p.name.trim(),colors:[...p.colors]})).filter((p,i,a)=>!builtIn(p.name)&&a.findIndex(q=>q.name.toLowerCase()===p.name.toLowerCase())===i);
 const getValue=(st,c)=>c.global?st[c.id]:st.values[c.id];
 const setValue=(st,c,value)=>{if(c.global)st[c.id]=value;else st.values[c.id]=value};
 function updateUndo(){
@@ -39,7 +43,8 @@ $('#seed').onkeydown=e=>{
 };
 $('#randomize').onclick=()=>commit(s=>{
   const options=Object.values(palettes).filter(c=>key(c)!==key(s.colors));
-  s.seed=newSeed(s.seed);s.colors=[...options[Math.floor(Math.random()*options.length)]];
+  s.seed=newSeed(s.seed);if(!locks.palette)s.colors=[...options[Math.floor(Math.random()*options.length)]];
+  if(locks.settings)return;
   for(const c of byId[s.id].controls){
     if(c.type==='toggle')s.values[c.id]=Math.random()<(c.init ? .74 : .34);
     else if(c.type==='choice')s.values[c.id]=Math.floor(Math.random()*c.options.length);
@@ -50,11 +55,20 @@ $('#randomize').onclick=()=>commit(s=>{
   }
   if(s.id==='solid'&&s.values.other===s.values.tone)s.values.other=s.values.tone%5+1;
 });
+for(const [id,k] of [['keepPalette','palette'],['keepSettings','settings']]){const b=$('#'+id);setPressed(b,locks[k]);b.onclick=()=>{locks[k]=!locks[k];setPressed(b,locks[k]);store('locks',locks)}}
+const pinned=matchMedia('(max-width:860px)');
 function paletteOpen(open,focus=false){
   const b=$('#paletteButton'),menu=$('#paletteMenu');
-  menu.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  menu.hidden=!open;b.setAttribute('aria-expanded',String(open));menu.style.maxHeight='';
   if(open){
-    const target=menu.querySelector('[aria-pressed=true]')||menu.firstElementChild;
+    // Under the pinned preview: dock the heading at its edge and fit the list into the space below.
+    if(pinned.matches&&getComputedStyle($('#visual')).position==='sticky'){
+      scrollBy(0,b.getBoundingClientRect().top-$('#visual').offsetHeight-6);
+      // The bottom dock appears once the scroll below hides the action row, so reserve its height now.
+      const bar=$('#dock'),was=bar.classList.contains('on');bar.classList.add('on');const reserve=bar.offsetHeight;bar.classList.toggle('on',was);
+      menu.style.maxHeight=Math.max(160,innerHeight-reserve-menu.getBoundingClientRect().top-12)+'px';
+    }
+    const target=menu.querySelector('[aria-pressed=true]')||menu.querySelector('[data-palette]');
     menu.scrollTop=target.offsetTop-menu.clientHeight/2+21;
     if(focus)target.focus({preventScroll:true});
   }else if(focus)b.focus({preventScroll:true});
@@ -64,12 +78,41 @@ for(const [name,colors] of Object.entries(palettes)){
   b.onclick=()=>{commit(s=>s.colors=[...colors]);paletteOpen(false,true)};
   $('#paletteMenu').append(b);
 }
+function fillPalettes(){
+  all('#paletteMenu .mine').forEach(r=>r.remove());
+  $('#paletteMenu').prepend(...myPalettes.map(p=>{
+    const row=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button'),n=document.createElement('span');
+    row.className='mine';n.textContent=p.name;b.append(n);b.insertAdjacentHTML('beforeend',dots(p.colors));b.dataset.palette=p.name;
+    b.onclick=()=>{commit(s=>s.colors=[...p.colors]);paletteOpen(false,true)};
+    x.className='drop';x.type='button';x.title='Delete '+p.name;x.innerHTML=icon('close');
+    x.onclick=()=>{myPalettes=myPalettes.filter(q=>q!==p);store('palettes',myPalettes);fillPalettes();syncPalette();say('Deleted '+p.name)};
+    row.append(b,x);return row;
+  }));
+}
+fillPalettes();
+$('#savePalette').onclick=()=>{const f=$('#paletteForm');f.hidden=false;f.elements[0].value='';f.elements[0].focus()};
+$('#paletteForm').onsubmit=e=>{
+  e.preventDefault();const f=e.target,name=f.elements[0].value.trim();
+  if(!name){say('Type a name for this palette');return}
+  if(builtIn(name)){say('A built-in palette already has that name');return}
+  myPalettes=[{name,colors:[...active.state.colors]},...myPalettes.filter(p=>p.name.toLowerCase()!==name.toLowerCase())];
+  const ok=store('palettes',myPalettes);f.hidden=true;f.elements[0].blur();fillPalettes();syncPalette();
+  say(ok?'Palette saved':'Palette saved for this session only');
+};
+$('#paletteForm button[type=button]').onclick=()=>{$('#paletteForm').hidden=true};
+function syncPalette(){
+  const st=active.state;
+  paletteName=myPalettes.find(p=>key(p.colors)===key(st.colors))?.name||Object.keys(palettes).find(n=>key(palettes[n])===key(st.colors))||'Custom';
+  $('#paletteButton span').textContent=paletteName;
+  all('#paletteMenu [data-palette]').forEach(b=>setPressed(b,paletteName===b.dataset.palette));
+  $('#savePalette').hidden=paletteName!=='Custom';if(paletteName!=='Custom')$('#paletteForm').hidden=true;
+}
 $('#paletteButton').onclick=()=>paletteOpen($('#paletteMenu').hidden,true);
 document.addEventListener('pointerdown',e=>{if(!$('#paletteMenu').hidden&&!e.target.closest('#paletteButton,#paletteMenu'))paletteOpen(false)});
 document.addEventListener('focusin',e=>{if(!$('#paletteMenu').hidden&&!e.target.closest('#paletteButton,#paletteMenu'))paletteOpen(false)});
 $('#paletteMenu').onkeydown=e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    e.preventDefault();const dir=e.key==='ArrowDown'?1:-1,b=all('#paletteMenu button');
+    e.preventDefault();const dir=e.key==='ArrowDown'?1:-1,b=all('#paletteMenu [data-palette]');
     b[(b.indexOf(e.target)+dir+b.length)%b.length].focus();
   }
 };
@@ -102,7 +145,7 @@ function addControl(container,c){
   container.append(lab);settings.push({c,lab,input,output});
 }
 function createControls(d){
-  settings=[];$('#controls').replaceChildren();$('#finish').replaceChildren();
+  settings=[];$('#controls').replaceChildren();$('#finish').replaceChildren();$('#paletteForm').hidden=true;
   for(const c of d.controls)addControl($('#controls'),c);
   const finish=[range('brightness','Brightness',100,5,140,'%'),range('grain','Grain',0,0,100,'%')];
   if(d.id!=='solid')finish.unshift(range('intensity','Pattern intensity',100,0,100,'%'));
@@ -113,9 +156,7 @@ function syncEditor(){
   const st=active.state;
   syncLook('editor',st);syncPage();
   $('#seed').value=st.seed;$('#seed').classList.toggle('long',String(st.seed).length>6);
-  paletteName=Object.keys(palettes).find(n=>key(palettes[n])===key(st.colors))||'Custom';
-  $('#paletteButton span').textContent=paletteName;
-  all('#paletteMenu button').forEach(b=>setPressed(b,paletteName===b.dataset.palette));
+  syncPalette();
   all('.swatch').forEach((lab,i)=>{
     lab.style.backgroundColor=st.colors[i];
     if(lab.firstChild.value!==st.colors[i])lab.firstChild.value=st.colors[i];
